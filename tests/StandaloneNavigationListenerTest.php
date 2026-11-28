@@ -33,7 +33,7 @@ namespace OCP {
         interface IUserSession { public function getUser(): ?IUser; }
     }
 }
-namespace OCP\Navigation {
+namespace OCP {
     if (!interface_exists(INavigationManager::class)) {
         interface INavigationManager { public const TYPE_APPS = 'link'; public function add(callable $entry): void; }
     }
@@ -44,7 +44,7 @@ namespace {
     use OCA\FlzRecruitment\Listener\StandaloneNavigationListener;
     use OCP\App\IAppManager;
     use OCP\IL10N;
-    use OCP\Navigation\INavigationManager;
+    use OCP\INavigationManager;
     use OCP\IURLGenerator;
     use OCP\IUser;
     use OCP\IUserSession;
