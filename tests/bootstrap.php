@@ -9,8 +9,7 @@ namespace {
         foreach ([
             'OCA\\FlzRecruitment\\' => $appRoot . '/lib/',
             'OCA\\FlzDataProtection\\' => $appRoot . '/tests/stubs/FlzDataProtection/',
-            'OCA\\LocalBase\\Tests\\Support\\' => $workspaceRoot . '/localbase/tests/Support/',
-            'OCA\\LocalBase\\' => $workspaceRoot . '/localbase/lib/',
+            'OCA\\LocalBase\\Tests\\Support\\' => $workspaceRoot . '/test-harness/Support/',
         ] as $prefix => $directory) {
             if (!str_starts_with($class, $prefix)) continue;
             $file = $directory . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
