@@ -433,6 +433,13 @@ neue Bewerbung ist ein eigenständiger Datensatz; Poolfelder und Unterlagen
 dürfen nur nach ausdrücklicher Bestätigung als bearbeitbare Vorlage übernommen
 werden. Der minimale Kontaktlog wird mit der Poolakte gelöscht.
 `retention_state` begründet weiterhin keine ausführende Retention-Policy.
+Der interne PersonalDataProvider ordnet seine Bearbeitungs-, Dokument-,
+Kommunikations-, Pool- und Adminfreigabebeiträge den jeweiligen
+`processing_id`-Einträgen des Processing-Katalogs zu. Seine Retentionsangabe
+übernimmt Trigger, Frist, Maßnahme und Bedingungen dieses Eintrags;
+Zugriffskategorien stammen aus dessen `access_roles`. Eine unbekannte
+Datenklasse oder ein fehlender Verarbeitungseintrag bricht die Auskunft mit
+einem erkennbaren Fehler ab, statt eine allgemeine Policy zu erfinden.
 Technische Löschreihenfolge, Policyversion und Wirksamkeitszeitpunkt,
 rückwirkende Neuberechnung, rechtliche und datenschutzrechtliche Sperren,
 Atomarität, Nebenläufigkeit, Idempotenz, Wiederholungsverhalten,

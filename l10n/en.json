@@ -1,5 +1,7 @@
 {
  "translations": {
+  "Für diese Recruitment-Datenklasse fehlt die Processing-Zuordnung.": "This Recruitment data category has no processing assignment.",
+  "Die Recruitment-Verarbeitungsmetadaten sind unvollständig.": "The Recruitment processing metadata is incomplete.",
   " Uhr": "",
   "; Dateiinhalte werden nicht untersucht": "; file contents are not examined",
   "ASN entscheidet selbst": "The assisted person decides themselves",
