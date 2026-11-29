@@ -3,6 +3,15 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
+
+// Verify German catalog files exist (regression guard for German source language support)
+$germanFiles = ['de.json', 'de.js', 'de_DE.json', 'de_DE.js'];
+foreach ($germanFiles as $file) {
+    if (!is_file("{$root}/l10n/{$file}")) {
+        throw new RuntimeException("L10N-Katalog fehlt: l10n/{$file}");
+    }
+}
+
 $catalogs = [];
 foreach (['en', 'en_GB'] as $locale) {
     $file = "{$root}/l10n/{$locale}.json";
