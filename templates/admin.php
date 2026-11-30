@@ -11,6 +11,7 @@ Util::addStyle('flzrecruitment', 'style');
 
 $mail = $_['mailSettings'] ?? ['testMode' => false, 'testRecipient' => '', 'revision' => 0];
 $extraction = $_['resumeExtractionSettings'] ?? ['method' => 'rules', 'revision' => 0, 'options' => [], 'runtime' => ['pdfTextAvailable' => false, 'engine' => '']];
+$inbound = $_['inboundMailboxes'] ?? ['revision' => 0, 'kopanoDefaultHost' => '', 'mailboxes' => []];
 ?>
 <section id="flzrecruitment-admin" class="section flzrecruitment-admin" aria-labelledby="flzrecruitment-admin-heading">
     <h2 id="flzrecruitment-admin-heading"><?php p($l->t('Filzmann Recruitment')); ?></h2>
@@ -39,4 +40,80 @@ $extraction = $_['resumeExtractionSettings'] ?? ['method' => 'rules', 'revision'
         <button id="recr-admin-extraction-submit" type="submit" class="primary"><?php p($l->t('Extraktionsverfahren speichern')); ?></button>
         <p id="recr-admin-extraction-status" class="flzrecruitment-admin-status" role="status" aria-live="polite"></p>
     </form>
+
+    <div class="flzrecruitment-admin-card" id="recr-admin-inbound-card">
+        <h3><?php p($l->t('Bewerbungspostfächer (Eingang)')); ?></h3>
+        <p><?php p($l->t('Eingehende Bewerbungen werden über konfigurierte Postfächer abgerufen. Kopano und IMAP-Standard nutzen denselben IMAP-Empfangsadapter; für Kopano ist TLS erforderlich. Zugangsdaten werden verschlüsselt und mit sensitivem Flag gespeichert und niemals angezeigt.')); ?></p>
+
+        <form id="recr-admin-inbound-defaults-form">
+            <h4><?php p($l->t('Kopano-Servervorgabe')); ?></h4>
+            <label for="recr-admin-inbound-kopano-host"><?php p($l->t('Kopano-IMAP-Server (Host)')); ?></label>
+            <input id="recr-admin-inbound-kopano-host" type="text" maxlength="255" value="<?php p($inbound['kopanoDefaultHost']); ?>" placeholder="mail.adberlin.org" autocomplete="off">
+            <button id="recr-admin-inbound-defaults-submit" type="submit" class="primary"><?php p($l->t('Vorgabe speichern')); ?></button>
+            <p id="recr-admin-inbound-defaults-status" class="flzrecruitment-admin-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <table id="recr-admin-inbound-table">
+            <thead>
+                <tr>
+                    <th scope="col"><?php p($l->t('Postfach')); ?></th>
+                    <th scope="col"><?php p($l->t('Anbieter')); ?></th>
+                    <th scope="col"><?php p($l->t('Server')); ?></th>
+                    <th scope="col"><?php p($l->t('Letzter Abruf')); ?></th>
+                    <th scope="col"><?php p($l->t('Aktionen')); ?></th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($inbound['mailboxes'] as $mailbox): ?>
+                <tr>
+                    <td><?php p($mailbox['label']); ?> <small><?php p($mailbox['address']); ?></small></td>
+                    <td><?php p($mailbox['provider'] === 'kopano' ? $l->t('Kopano') : $l->t('IMAP-Standard')); ?></td>
+                    <td><?php p($mailbox['host'] . ':' . (string)$mailbox['port'] . ' · ' . $mailbox['security']); ?></td>
+                    <td><?php if (($mailbox['state']['lastError'] ?? null) !== null): ?><?php p($l->t('Fehler: %s', [$mailbox['state']['lastError']])); ?><?php elseif (($mailbox['state']['lastSuccessAt'] ?? null) !== null): ?><?php p($l->t('Erfolgreich: %s · %d importiert', [$mailbox['state']['lastSuccessAt'], (int)$mailbox['state']['imported']])); ?><?php else: ?><?php p($l->t('Noch nie abgerufen')); ?><?php endif; ?></td>
+                    <td>
+                        <button type="button" data-inbound-action="fill-test" data-inbound-key="<?php p($mailbox['technicalKey']); ?>" data-provider="<?php p($mailbox['provider']); ?>" data-host="<?php p($mailbox['host']); ?>" data-port="<?php p((string)$mailbox['port']); ?>" data-security="<?php p($mailbox['security']); ?>" data-username="<?php p($mailbox['username']); ?>" data-address="<?php p($mailbox['address']); ?>" data-label="<?php p($mailbox['label']); ?>"><?php p($l->t('Verbindung testen')); ?></button>
+                        <button type="button" data-inbound-action="fetch" data-inbound-key="<?php p($mailbox['technicalKey']); ?>"><?php p($l->t('Jetzt abrufen')); ?></button>
+                        <button type="button" data-inbound-action="delete" data-inbound-key="<?php p($mailbox['technicalKey']); ?>"><?php p($l->t('Löschen')); ?></button>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+        <p id="recr-admin-inbound-list-status" class="flzrecruitment-admin-status" role="status" aria-live="polite"></p>
+
+        <form id="recr-admin-inbound-form" data-revision="<?php p((string)$inbound['revision']); ?>">
+            <h4><?php p($l->t('Postfach hinzufügen')); ?></h4>
+            <label for="recr-admin-inbound-provider"><?php p($l->t('Anbieter')); ?></label>
+            <select id="recr-admin-inbound-provider" required>
+                <option value="kopano"><?php p($l->t('Kopano')); ?></option>
+                <option value="imap"><?php p($l->t('IMAP-Standard')); ?></option>
+            </select>
+            <label for="recr-admin-inbound-technical-key"><?php p($l->t('Technischer Schlüssel')); ?></label>
+            <input id="recr-admin-inbound-technical-key" type="text" maxlength="100" pattern="[a-z0-9][a-z0-9_-]{0,99}" required autocomplete="off">
+            <label for="recr-admin-inbound-label"><?php p($l->t('Bezeichnung')); ?></label>
+            <input id="recr-admin-inbound-label" type="text" maxlength="255" required>
+            <label for="recr-admin-inbound-address"><?php p($l->t('Postfachadresse')); ?></label>
+            <input id="recr-admin-inbound-address" type="email" maxlength="320" required>
+            <label for="recr-admin-inbound-host"><?php p($l->t('Server (Host)')); ?></label>
+            <input id="recr-admin-inbound-host" type="text" maxlength="255" placeholder="mail.adberlin.org" autocomplete="off">
+            <label for="recr-admin-inbound-port"><?php p($l->t('Port')); ?></label>
+            <input id="recr-admin-inbound-port" type="number" min="1" max="65535" value="993">
+            <label for="recr-admin-inbound-security"><?php p($l->t('Sicherheit')); ?></label>
+            <select id="recr-admin-inbound-security" required>
+                <option value="ssl">TLS/SSL (993)</option>
+                <option value="starttls">STARTTLS (143)</option>
+                <option value="none"><?php p($l->t('Keine (nur IMAP-Standard)')); ?></option>
+            </select>
+            <label for="recr-admin-inbound-username"><?php p($l->t('Benutzername')); ?></label>
+            <input id="recr-admin-inbound-username" type="text" maxlength="255" required autocomplete="username">
+            <label for="recr-admin-inbound-password"><?php p($l->t('Passwort')); ?></label>
+            <input id="recr-admin-inbound-password" type="password" maxlength="4096" autocomplete="off" required>
+            <label><input id="recr-admin-inbound-enabled" type="checkbox" checked> <?php p($l->t('Abruf aktiv')); ?></label>
+            <div>
+                <button id="recr-admin-inbound-test" type="button"><?php p($l->t('Verbindung testen')); ?></button>
+                <button id="recr-admin-inbound-submit" type="submit" class="primary"><?php p($l->t('Postfach speichern')); ?></button>
+            </div>
+            <p id="recr-admin-inbound-status" class="flzrecruitment-admin-status" role="status" aria-live="polite"></p>
+        </form>
+    </div>
 </section>

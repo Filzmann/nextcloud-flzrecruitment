@@ -42,7 +42,8 @@ capability-abhängig gemeinsam unter `Einstellungen` und sind dort über eine
 tastaturbedienbare Unter-Navigation erreichbar.
 Systemweite Grundkonfigurationen liegen getrennt unter
 `Nextcloud-Einstellungen → Verwaltung → Filzmann Recruitment`: Mail-Testmodus,
-und Lebenslaufextraktion. Dieser Abschnitt ist ausschließlich für
+Lebenslaufextraktion und Bewerbungspostfächer (Eingang) für Kopano und
+IMAP-Standard. Dieser Abschnitt ist ausschließlich für
 Nextcloud-Admins sichtbar. Fachliche Rollen- und Berechtigungszuordnungen
 liegen dagegen im Recruitment-Einstellungstab und werden ausschließlich durch
 `Datenschutzbeauftragte` gepflegt.
@@ -161,8 +162,8 @@ Telefoninterview und 13 Fragen für das Vorstellungsgespräch an. Jede dieser
 Freitextfragen erhält drei aktive, inhaltlich passende Antwort-Bubbles für eine schnelle,
 weiterhin editierbare Gesprächsdokumentation. Drei der vier
 Demo-Bewerbungen tragen den Eingangskanal `email_import`; damit zeigt die
-Oberfläche den vorgesehenen E-Mail-Regelprozess, obwohl der echte
-Postfachadapter noch nicht implementiert ist. Der Befehl verwendet stabile
+Oberfläche den vorgesehenen E-Mail-Regelprozess des realen Postfachadapters.
+Der Befehl verwendet stabile
 Demo-Kennungen und erzeugt bei Wiederholung keine Duplikate. Er darf nicht
 ungeprüft in einer Produktivumgebung ausgeführt werden.
 
@@ -195,8 +196,20 @@ der zentrale flz_shared-Browser-Loader `js/shared/pdfjs-loader.js`
 Markierungen und Feldverknüpfungen bleiben außerhalb des Original-PDFs; das
 Ergänzen erfordert `manage_documents` und das jeweilige Feldrecht. Bestehende
 strukturierte Werte werden nicht still überschrieben, und der freie
-Bewerbungskommentar wird ausschließlich ergänzt. Ein realer
-Postfachadapter ist noch nicht Bestandteil dieses Schnitts.
+Bewerbungskommentar wird ausschließlich ergänzt.
+
+Der reale Postfacheingang ist über die Admin-Eingangskonfiguration angebunden:
+Unter `Nextcloud-Einstellungen → Verwaltung → Filzmann Recruitment` lassen sich
+Bewerbungspostfächer für **Kopano** und **IMAP-Standard** anlegen, per
+Verbindungstest prüfen, manuell abrufen und löschen. Kopano und IMAP nutzen
+denselben IMAP-Empfangsadapter über öffentliche Protokollschnittstellen; für
+Kopano ist TLS erforderlich und eine Servervorgabe hinterlegbar. Passwörter
+werden ICrypto-verschlüsselt mit sensitivem Flag in der AppConfig gespeichert
+und erscheinen weder in der UI noch in Antworten oder Logs. Ein Hintergrundjob
+ruft alle aktivierten Postfächer alle 15 Minuten ab und übergibt die Nachrichten
+der bestehenden validierenden Inbox-Grenze (Duplikaterkennung über Message-ID
+und Inhaltsfingerprint, Größenlimits, PDF-Validierung, private AppData-Ablage);
+Abrufzustände und Fehlerklassen ohne Inhalte sind je Postfach sichtbar.
 
 Der Posteingang wertet zeilenweise beschriftete Kontaktfelder des bestätigten
 Website-Mailformulars sowie eine eindeutige E-Mail-Adresse in freien

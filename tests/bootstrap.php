@@ -64,6 +64,15 @@ namespace OCP {
     }
 }
 
+namespace OCP\Security {
+    if (!interface_exists(ICrypto::class)) {
+        interface ICrypto {
+            public function encrypt(string $plaintext): string;
+            public function decrypt(string $ciphertext): string;
+        }
+    }
+}
+
 namespace RecruitmentTests {
     use Throwable;
 

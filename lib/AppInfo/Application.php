@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\FlzRecruitment\AppInfo;
 
+use OCA\FlzRecruitment\Contract\InboundMailboxAdapter;
 use OCA\FlzRecruitment\Contract\MailAttachmentStorage;
 use OCA\FlzRecruitment\Contract\PdfTextExtractor;
 use OCA\FlzRecruitment\Contract\CandidatePoolStore;
@@ -32,6 +33,7 @@ use OCA\FlzRecruitment\Repository\RecruitmentRepository;
 use OCA\FlzRecruitment\Service\AppDataMailAttachmentStorage;
 use OCA\FlzRecruitment\Service\NextcloudOutboundMailTransport;
 use OCA\FlzRecruitment\Service\LocalPdfTextExtractor;
+use OCA\FlzRecruitment\Mail\ImapInboundMailboxAdapter;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -106,6 +108,7 @@ final class Application extends App implements IBootstrap {
         $context->registerServiceAlias(DocumentFieldLinkStore::class, RecruitmentRepository::class);
         $context->registerServiceAlias(StatusMailOutboxStore::class, RecruitmentRepository::class);
         $context->registerServiceAlias(OutboundMailTransport::class, NextcloudOutboundMailTransport::class);
+        $context->registerServiceAlias(InboundMailboxAdapter::class, ImapInboundMailboxAdapter::class);
     }
 
     public function boot(IBootContext $context): void {

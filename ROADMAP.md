@@ -170,11 +170,38 @@ Status: **freigegeben 27.11.2026** (Parent `docs/change-report-2026-11-27.md`). 
 
 ### RECR-MAIL-INBOX – reale Postfächer anbinden
 
+Status: **Entscheidung 30.11.2026 (Simon): Eingangskonfiguration für Kopano
+und IMAP-Standard verbindlich.** Die administrativ konfigurierte
+Postfach-Eingangskonfiguration muss sowohl Kopano- als auch
+Standard-IMAP-Postfächer unterstützen. Protokollseitig spricht Kopano
+Standard-IMAP (analog nutzt Filzmann Kalender Kopano über Standard-CalDAV);
+ein IMAP-Empfangsadapter deckt daher beide Fälle über dieselbe öffentliche
+Protokollschnittstelle ab. Unterschiede liegen ausschließlich in der
+Konfiguration: Kopano als eigener wählbarer Provider mit administrativ
+vorgebbarer Serveradresse, TLS-Pflicht und betreiberseitiger Freigabe des
+IMAP-Zugriffs; daneben generisches IMAP mit frei konfigurierbarem Host,
+Port und TLS-Modus.
+
+**Umgesetzt 30.11.2026:** Admin-Eingangskonfiguration (CRUD, Verbindungstest,
+manueller Abruf, Kopano-Servervorgabe) unter `Verwaltung → Filzmann
+Recruitment`, IMAP-Adapter über öffentliche Protokollschnittstellen
+(`lib/Mail/ImapInboundMailboxAdapter`), Secrets ICrypto-verschlüsselt mit
+sensitivem Flag im `IAppConfig`, `InboundMailboxFetchJob` (15 Minuten) mit
+UID-Watermark/UIDVALIDITY-Rescan und Import über die validierende
+`MailInboxService`-Grenze. Offen bleibt die Abnahme gegen ein reales Kopano-
+und ein reales IMAP-Postfach auf Staging mit neutralen Testdaten
+(Websiteformat und freie Bewerbungs-Mails).
+
 - Mehrere administrativ konfigurierte Bewerbungspostfächer über einen
   freigegebenen Empfangsadapter anbinden.
+- Kopano und IMAP-Standard als eigene Provider-Typen der Admin-
+  Eingangskonfiguration führen (Kopano mit Serveradress-Vorgabe analog zur
+  Kopano-/CalDAV-Vorgabe in `flzcalendar`).
 - Postfachabruf und Quarantäne-Retry als Hintergrundprozess ergänzen.
 - Secrets ausschließlich über geeignete Nextcloud-native Mechanismen
-  verwalten.
+  verwalten (verschlüsselte Ablage mit `ICrypto` und sensitivem Flag, wie in
+  `flzcalendar` für externe Providerzugänge; ein administrativer Testabruf
+  speichert kein Passwort).
 - Websiteformat und freie Bewerbungs-E-Mails mit neutralen Testdaten abnehmen.
 
 ### RECR-DATA-EXTRACTION – OCR und weitere Dateiformate

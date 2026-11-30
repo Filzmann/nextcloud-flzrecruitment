@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\FlzRecruitment\Settings;
 
 use OCA\FlzRecruitment\AppInfo\Application;
+use OCA\FlzRecruitment\Service\InboundMailboxSettingsService;
 use OCA\FlzRecruitment\Service\ResumeExtractionSettingsService;
 use OCA\FlzRecruitment\Service\StatusMailSettingsService;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -15,12 +16,14 @@ final class Admin implements ISettings {
     public function __construct(
         private StatusMailSettingsService $mailSettings,
         private ResumeExtractionSettingsService $resumeExtractionSettings,
+        private InboundMailboxSettingsService $inboundMailboxes,
     ) {}
 
     public function getForm(): TemplateResponse {
         return new TemplateResponse(Application::APP_ID, 'admin', [
             'mailSettings' => $this->mailSettings->settings(),
             'resumeExtractionSettings' => $this->resumeExtractionSettings->settings(),
+            'inboundMailboxes' => $this->inboundMailboxes->list(),
         ]);
     }
 
