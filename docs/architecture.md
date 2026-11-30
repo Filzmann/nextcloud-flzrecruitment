@@ -486,7 +486,11 @@ schreibt weder Daten noch Dateien. Der validierende `MailInboxService` liest
 PDF-Text zuvor lokal und ohne Netzwerkzugriff bevorzugt über Poppler
 `pdftotext`, ersatzweise über Ghostscript `txtwrite`; Eingabe, Ausgabe,
 Größenlimit, 15-Sekunden-Grenze und temporäre Dateien bleiben innerhalb der
-Importgrenze. Ein Fehlschlag blockiert den unveränderten Mailimport nicht,
+Importgrenze. Ein- und Ausgabe werden vor dem Prozessstart mit Modus 0600
+in einem zufälligen privaten 0700-Arbeitsverzeichnis angelegt. Die Ablage ist
+damit auch bei einer allgemeinen Umask 0022 nicht für andere lokale Konten
+lesbar; Erfolg und Fehlerpfade entfernen Dateien und Arbeitsverzeichnis.
+Ein Fehlschlag blockiert den unveränderten Mailimport nicht,
 liefert aber keine PDF-basierten Vorschläge. Der Feldextraktor
 liefert ausschließlich quellmarkierte Vorschläge aus bekannten Feldlabels,
 einer eindeutigen unbeschrifteten Body-Adresse oder als Rückfall aus der

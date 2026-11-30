@@ -58,12 +58,23 @@ final class LocalPdfTextExtractor implements PdfTextExtractor {
         };
     }
 
-    public function extract(string $pdfContent): string {
+    public function extract(string $pdfContent): string
+    {
         if (!$this->available()) return '';
-        $inputPath = tempnam(sys_get_temp_dir(), 'flzrecruitment-pdf-');
-        if ($inputPath === false) return '';
-        $outputPath = $inputPath . '.txt';
-        try {
+        $directory = sys_get_temp_dir() . '/flzrecruitment-pdf-' . bin2hex(random_bytes(16));
+        if (!mkdir($directory, 0700)) return '';
+        $inputPath = $directory . '/input.pdf';
+        $outputPath = $directory . '/output.txt';
+        try
+        {
+            // Restrict both files before the engine can write personal document content.
+            foreach ([$inputPath, $outputPath] as $path)
+            {
+                $file = fopen($path, 'x');
+                if ($file === false) return '';
+                fclose($file);
+                if (!chmod($path, 0600)) return '';
+            }
             if (file_put_contents($inputPath, $pdfContent, LOCK_EX) !== strlen($pdfContent)) return '';
             $command = $this->engine === 'pdftotext'
                 ? [$this->executable, '-enc', 'UTF-8', '-nopgbrk', $inputPath, $outputPath]
@@ -97,9 +108,12 @@ final class LocalPdfTextExtractor implements PdfTextExtractor {
             $text = file_get_contents($outputPath, false, null, 0, $this->maxTextBytes + 1);
             if ($text === false || strlen($text) > $this->maxTextBytes) return '';
             return trim(str_replace("\0", '', str_replace(["\r\n", "\r"], "\n", $text)));
-        } finally {
+        }
+        finally
+        {
             if (is_file($inputPath)) unlink($inputPath);
             if (is_file($outputPath)) unlink($outputPath);
+            rmdir($directory);
         }
     }
 
