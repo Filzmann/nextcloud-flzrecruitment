@@ -28,7 +28,15 @@ final class PageController extends Controller {
     #[NoCSRFRequired]
     public function index(): TemplateResponse {
         $canManageAdminAccess = $this->temporaryAdminAccess->canManage();
-        $showMissingAdminGrant = $this->temporaryAdminAccess->currentAdminNeedsGrant();
+        $dpActive = false;
+        try {
+            $caps = \OCP\Server::get(\OCP\Capabilities\ICapabilitiesManager::class)->getCapabilities();
+            $dp = $caps['flz_data_protection'] ?? null;
+            $dpActive = is_array($dp) && ($dp['available'] ?? false) === true && ($dp['dpo_configured'] ?? false) === true;
+        } catch (\Throwable) {
+            $dpActive = false;
+        }
+        $showMissingAdminGrant = $dpActive && $this->temporaryAdminAccess->currentAdminNeedsGrant();
         $hasRecruitmentAccess = true;
         try {
             $this->access->requireAnyAccess();
