@@ -83,13 +83,28 @@ class OrganizationSnapshotService {
     }
 
     protected function isContractCompatible(): bool {
-        return class_exists(Contract::class)
-            && Contract::supports(self::SUPPORTED_CONTRACT_VERSION)
-            && class_exists(ProviderSnapshot::class)
-            && class_exists(ProviderSnapshotService::class);
+        if (!class_exists(Contract::class)) {
+            return false;
+        }
+        if (!class_exists(ProviderSnapshot::class)) {
+            return false;
+        }
+        if (!class_exists(ProviderSnapshotService::class)) {
+            return false;
+        }
+        // Pruefe ob Contract::supports Methode existiert und aufgerufen werden kann
+        if (!method_exists(Contract::class, 'supports')) {
+            return false;
+        }
+        return Contract::supports(self::SUPPORTED_CONTRACT_VERSION);
     }
 
     protected function readProviderSnapshot(): ProviderSnapshot {
+        // class_exists Pruefung uebernehmen von isContractCompatible
+        // ProviderSnapshotService::class muss existieren, da isContractCompatible dies bereits prueft
+        if (!class_exists(ProviderSnapshotService::class)) {
+            throw new UnexpectedValueException('Organization V1 service class is not available.');
+        }
         $provider = Server::get(ProviderSnapshotService::class);
         if (!$provider instanceof ProviderSnapshotService) {
             throw new UnexpectedValueException('Organization V1 service is not resolvable.');
