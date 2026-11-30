@@ -44,9 +44,18 @@ final class Application extends App implements IBootstrap {
 
     public function register(IRegistrationContext $context): void {
         $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
-        $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, RecruitmentPrivacyProviderListener::class);
-        $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, RecruitmentProcessingMetadataProviderListener::class);
-        $context->registerEventListener(RegisterPermissionProvidersEvent::class, RecruitmentPermissionProviderListener::class);
+
+        // Event-Listener nur registrieren, wenn die Event-Klassen existieren (Provider-Apps kontrolliert fehlen koennen)
+        if (class_exists(RegisterPersonalDataProvidersEvent::class)) {
+            $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, RecruitmentPrivacyProviderListener::class);
+        }
+        if (class_exists(RegisterProcessingMetadataProvidersEvent::class)) {
+            $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, RecruitmentProcessingMetadataProviderListener::class);
+        }
+        if (class_exists(RegisterPermissionProvidersEvent::class)) {
+            $context->registerEventListener(RegisterPermissionProvidersEvent::class, RecruitmentPermissionProviderListener::class);
+        }
+
         $context->registerServiceAlias(TemporaryAdminAccessChecker::class, TemporaryAdminAccessService::class);
         $context->registerServiceAlias(TemporaryAdminAccessRepositoryInterface::class, TemporaryAdminAccessRepository::class);
         $context->registerServiceAlias(RecruitmentPermissionSourceInterface::class, NextcloudRecruitmentPermissionSource::class);
