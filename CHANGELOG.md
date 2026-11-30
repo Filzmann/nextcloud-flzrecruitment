@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Die interne Selbstauskunft leitet Retention und Zugriffskategorien je
+  Datenklasse aus dem kanonischen Processing-Katalog ab. Sie unterscheidet
+  beschlossene Fristen von ausstehender Ausführung und behauptet keinen
+  pauschalen fachlichen Zugriff nativer Administrationskonten.
+
 - L10N-Migration (ZM-06): sichtbare Texte über Nextcloud-l10n (deutsche Quelltexte, Kataloge `l10n/en.*` + `l10n/en_GB.*`), inkl. `tests/Ui/L10nCatalogContractTest.php` und `docs/l10n-inventory.md`.
 
 - Der authentifizierte lokale HTTPS-Smoke meldet CLI-Fehler zuverlässig mit

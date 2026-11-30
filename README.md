@@ -237,6 +237,10 @@ sichtbar; beschlossene Teilregeln ersetzen keine noch fehlende technische
 Lösch- oder Restore-Ausführung. Der bestehende PersonalDataProvider
 liefert nur interne Nextcloud-UID-Bezüge; eine Bewerber-Selbstauskunft bleibt
 bis zu einem sicheren authentifizierten Subject-Vertrag ausdrücklich offen.
+Retention und Zugriffskategorien der internen Auskunft werden je Datenklasse
+aus demselben Processing-Katalog abgeleitet. Festgelegte Fristen und die dort
+benannten noch ausstehenden Ausführungsverträge werden gemeinsam ausgegeben;
+native Administration wird nicht pauschal als fachlich berechtigt bezeichnet.
 
 ## Abnahme und Roadmap
 

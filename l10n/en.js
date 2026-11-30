@@ -1,6 +1,8 @@
 OC.L10N.register(
     "flzrecruitment",
     {
+    "Für diese Recruitment-Datenklasse fehlt die Processing-Zuordnung." : "This Recruitment data category has no processing assignment.",
+    "Die Recruitment-Verarbeitungsmetadaten sind unvollständig." : "The Recruitment processing metadata is incomplete.",
   "Ungültige Actor-UID.":"Invalid actor UID.",
   "Ungültiger Bereichsschlüssel.":"Invalid area key.",
   "Ungültiger Ausgangsstatus.":"Invalid source status.",

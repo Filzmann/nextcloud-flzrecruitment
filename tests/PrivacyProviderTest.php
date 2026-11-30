@@ -5,8 +5,15 @@ namespace OCP\EventDispatcher { class Event { public function __construct() {} }
 namespace OCA\FlzRecruitment\AppInfo { final class Application { public const APP_ID='flzrecruitment'; } }
 namespace OCA\FlzRecruitment\Repository {
     class RecruitmentRepository {
+        public function __construct(private bool $unknownKind = false)
+        {
+        }
         public function personalDataForNextcloudUid(string $uid,int $limit):array {
             if($uid!=='self')return [];
+            if ($this->unknownKind)
+            {
+                return [['kind' => 'unknown', 'id' => 99, 'occurred_at' => '2026-08-11 12:00:00']];
+            }
             return [
                 ['kind'=>'application_assignment','id'=>1,'application_id'=>1,'status'=>'received','occurred_at'=>'2026-08-01 08:00:00'],
                 ['kind'=>'job_responsibility','id'=>2,'label'=>'Assistenz','occurred_at'=>'2026-08-01 09:00:00'],
@@ -23,6 +30,9 @@ namespace OCA\FlzRecruitment\Repository {
                 ['kind'=>'mail_text_block','id'=>13,'label'=>'Rückfragen','occurred_at'=>'2026-08-10 08:10:00'],
                 ['kind'=>'status_mail_rule','id'=>14,'action'=>'received → rejected','occurred_at'=>'2026-08-10 08:15:00'],
                 ['kind'=>'mail_draft','id'=>15,'application_id'=>1,'status'=>'approved','occurred_at'=>'2026-08-10 08:20:00'],
+                ['kind'=>'candidate_pool_entry','id'=>16,'status'=>'active','occurred_at'=>'2026-08-11 08:00:00'],
+                ['kind'=>'candidate_pool_consent','id'=>17,'action'=>'renewed','occurred_at'=>'2026-08-11 09:00:00'],
+                ['kind'=>'candidate_pool_match','id'=>18,'status'=>'pending','occurred_at'=>'2026-08-11 10:00:00'],
             ];
         }
     }
@@ -49,7 +59,59 @@ namespace {
     foreach(['01.08.26, 08:00 Uhr','09.08.26, 17:00 Uhr','Abgeschlossen','Bewerbungsnummer','Freigebende berechtigte Person','Widerrufende berechtigte Person','App-lokale Freigabesteuerung in Filzmann Recruitment'] as $expected)if(!str_contains($encoded,$expected))throw new RuntimeException('Menschenlesbare Recruitment-Angabe fehlt: '.$expected);
     foreach(['given_name','family_name','email','phone','answers_json','body_text','selected_text','evaluation_note','original_recipient','delivery_recipient','private@example.invalid','Andere Person','other-admin'] as $forbidden)if(str_contains($encoded,$forbidden))throw new RuntimeException('Recruitment-Auskunft enthält Bewerber- oder technische Inhalte: '.$forbidden);
     if($report->status()!=='complete'||$items[0]['recipientCategories']===[])throw new RuntimeException('Recruitment-Vollständigkeit oder Verarbeitungsangaben fehlen.');
+    $catalog = (new \OCA\FlzRecruitment\Privacy\RecruitmentProcessingMetadataProvider())->catalog()->toArray();
+    $policies = array_column($catalog['processings'], null, 'processing_id');
+    $processingByCategory = [
+        'application_assignment' => 'application_case_management',
+        'job_responsibility' => 'application_case_management',
+        'status_change' => 'application_case_management',
+        'permission_audit' => 'application_case_management',
+        'interview' => 'interview_and_basis_qualification',
+        'bq_run' => 'interview_and_basis_qualification',
+        'bq_assignment' => 'interview_and_basis_qualification',
+        'message_audit' => 'recruitment_inbox_and_documents',
+        'document_comment' => 'recruitment_inbox_and_documents',
+        'document_field_link' => 'recruitment_inbox_and_documents',
+        'mail_template' => 'status_mail_communication',
+        'mail_template_revision' => 'status_mail_communication',
+        'mail_text_block' => 'status_mail_communication',
+        'status_mail_rule' => 'status_mail_communication',
+        'mail_draft' => 'status_mail_communication',
+        'candidate_pool_entry' => 'candidate_pool_management',
+        'candidate_pool_consent' => 'candidate_pool_management',
+        'candidate_pool_match' => 'candidate_pool_management',
+        'admin-access' => 'temporary_admin_full_access',
+    ];
+    foreach ($items as $item)
+    {
+        $processing = $policies[$processingByCategory[$item['categoryId']]];
+        $retention = $processing['retention'];
+        foreach ([$retention['trigger'], $retention['duration_or_deadline'], ...$retention['conditions_or_holds']] as $expected)
+        {
+            if (!str_contains($item['retention'], $expected))
+            {
+                throw new RuntimeException('Die ausgegebene Retention folgt nicht dem Processing-Katalog: ' . $item['categoryId']);
+            }
+        }
+        if ($item['recipientCategories'] !== $processing['access_roles'])
+        {
+            throw new RuntimeException('Die ausgegebenen Zugriffskategorien folgen nicht dem Processing-Katalog: ' . $item['categoryId']);
+        }
+        if (str_contains($item['retention'], 'eine ausführende Löschfrist ist noch nicht festgelegt'))
+        {
+            throw new RuntimeException('Die Auskunft behauptet trotz beschlossener Policy eine fehlende Löschfrist.');
+        }
+    }
     $foreign=$provider->collect(new PersonalDataRequest(new DataSubjectRef('nextcloud-user','foreign'),'de','access-report',50,[]));if($foreign->status()!=='not_applicable'||$foreign->entries()!==[])throw new RuntimeException('Fremde interne Daten werden ausgegeben.');
+    $unknownProvider = new RecruitmentPersonalDataProvider(new RecruitmentRepository(true), new TemporaryAdminAccessRepository());
+    try
+    {
+        $unknownProvider->collect(new PersonalDataRequest($subject, 'de', 'access-report', 50, []));
+        throw new RuntimeException('Eine unbekannte Datenklasse erhält eine erfundene Retention- oder Zugriffspolicy.');
+    }
+    catch (DomainException)
+    {
+    }
     $unsupported=$provider->collect(new PersonalDataRequest(new DataSubjectRef('external-applicant','self'),'de','access-report',50,[]));if($unsupported->status()!=='not_applicable'||$unsupported->entries()!==[])throw new RuntimeException('Ein nicht unterstützter Subject-Typ erhält interne Recruitment-Daten.');
     if($provider->collect(new PersonalDataRequest($subject,'de','access-report',1,[]))->status()!=='partial')throw new RuntimeException('Ein begrenzter Recruitment-Bericht behauptet Vollständigkeit.');
     try{$provider->collect((new PersonalDataRequest($subject,'de','access-report',50,['flzrecruitment'=>'opaque']))->forProvider('flzrecruitment',50));throw new RuntimeException('Ein unbekannter Provider-Cursor wurde akzeptiert.');}catch(InvalidArgumentException){}
