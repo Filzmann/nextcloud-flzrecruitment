@@ -7,6 +7,7 @@ const rootPath = fileURLToPath(new URL('..', import.meta.url))
 const context = {
     window: {},
     document: {
+        documentElement: { dataset: {}, lang: 'de-DE' },
         getElementById(id) {
             if (id === 'flz-shared-overlay-styles') return this.head.children[0] ?? null;
             return id === 'smoke-notice' ? this._notice ?? null : null;
@@ -20,7 +21,7 @@ const context = {
     encodeURIComponent, JSON, String, Intl, Date, Number, Promise, Error,
 }
 
-for (const file of ['api-client.js', 'model.js', 'overlay.js', 'repository.js', 'ui.js']) {
+for (const file of ['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'ui.js']) {
     const path = `${rootPath}/js/shared/${file}`
     runInNewContext(readFileSync(path, 'utf8'), context, { filename: path })
 }
@@ -31,7 +32,13 @@ assert.ok(shared?.models?.Model, 'Model fehlt im Bundle.')
 assert.ok(shared?.repositories?.Repository, 'Repository fehlt im Bundle.')
 assert.ok(shared?.ui?.Notice, 'Notice fehlt im Bundle.')
 assert.ok(shared?.ui?.Overlay && shared?.ui?.AdminAccessOverlay, 'Overlay-Primitives fehlen im Bundle.')
+assert.ok(shared?.l10n?.t, 'l10n-Primitive fehlt im Bundle.')
+assert.ok(shared?.pdfjs?.load && shared?.pdfjs?.assetUrl, 'Der pdfjs-Loader fehlt im Bundle.')
 assert.ok(!('LocalBase' in context.window), 'Das Bundle erzeugt weiterhin window.LocalBase.')
+
+assert.throws(() => shared.pdfjs.assetUrl('cmaps/'), /Die lokale PDF\.js-Adresse konnte nicht erzeugt werden\./, 'Ohne OC.linkTo muss assetUrl fehlschlagen.')
+context.window.OC = { linkTo: (app, path) => `/apps/${app}/${path}` }
+assert.strictEqual(shared.pdfjs.assetUrl('pdf.worker.min.mjs'), '/apps/flzrecruitment/js/vendor/pdfjs/pdf.worker.min.mjs')
 
 const requests = []
 context.window.fetch = async (url, options = {}) => {

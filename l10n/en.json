@@ -138,6 +138,7 @@
   "Der Bewerberpool-Service ist nicht verfügbar.": "The applicant pool service is not available.",
   "Der Bewerberpool-Speicher ist nicht verfügbar.": "The applicant pool storage is not available.",
   "Der Datensatz wurde parallel geändert. Bitte laden Sie ihn neu.": "The record was changed in parallel. Please reload it.",
+  "Der gemeinsame PDF.js-Loader wurde nicht geladen.": "The shared PDF.js loader was not loaded.",
   "Der Server beendet den Vollzugriff spätestens nach 24 Stunden automatisch.": "The server automatically ends full access after 24 hours at the latest.",
   "Der Statusmail-Service ist nicht verfügbar.": "The status mail service is not available.",
   "Der Titel ist ungültig.": "The title is invalid.",

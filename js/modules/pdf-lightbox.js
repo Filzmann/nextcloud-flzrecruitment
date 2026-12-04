@@ -2,8 +2,6 @@
     'use strict'
     const translate = typeof t === 'function' ? t : (_app, text, params) => Object.entries(params || {}).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), text)
 
-    let pdfModulePromise = null
-
     function normalizeRectangles(rectangles, pageBounds) {
         if (!pageBounds || pageBounds.width <= 0 || pageBounds.height <= 0) {
             throw new Error(translate('flzrecruitment', 'Die PDF-Markierung besitzt keine gültige Seitengröße.'))
@@ -34,19 +32,12 @@
         return Math.round(value * 1000000) / 1000000
     }
 
-    function assetUrl(path) {
-        if (!root.OC?.linkTo) throw new Error(translate('flzrecruitment', 'Die lokale PDF.js-Adresse konnte nicht erzeugt werden.'))
-        return root.OC.linkTo('flzrecruitment', `js/vendor/pdfjs/${path}`)
-    }
-
-    async function pdfModule() {
-        if (!pdfModulePromise) {
-            pdfModulePromise = import(assetUrl('pdf.min.mjs')).then((module) => {
-                module.GlobalWorkerOptions.workerSrc = assetUrl('pdf.worker.min.mjs')
-                return module
-            })
+    function sharedPdfjs() {
+        const shared = root.OCA?.FlzRecruitment?.Shared?.pdfjs
+        if (!shared || typeof shared.load !== 'function' || typeof shared.assetUrl !== 'function') {
+            throw new Error(translate('flzrecruitment', 'Der gemeinsame PDF.js-Loader wurde nicht geladen.'))
         }
-        return pdfModulePromise
+        return shared
     }
 
     function node(document, tag, options = {}, children = []) {
@@ -194,7 +185,7 @@
             if (!pdf || destroyed) return
             pages.replaceChildren()
             status.textContent = `${pdf.numPages} PDF-Seite${pdf.numPages === 1 ? '' : 'n'} ${translate('flzrecruitment', 'werden dargestellt')} …`
-            const module = loadedPdfModule || await pdfModule()
+            const module = loadedPdfModule || await sharedPdfjs().load()
             for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
                 if (destroyed) return
                 const page = await pdf.getPage(pageNumber)
@@ -245,14 +236,11 @@
         closeButton.focus()
         const ready = (async () => {
             try {
-                const module = loadedPdfModule || await pdfModule()
+                const module = loadedPdfModule || await sharedPdfjs().load()
                 loadedPdfModule = module
                 loadingTask = module.getDocument({
                     url,
-                    cMapUrl: assetUrl('cmaps/'),
-                    cMapPacked: true,
-                    standardFontDataUrl: assetUrl('standard_fonts/'),
-                    wasmUrl: assetUrl('wasm/'),
+                    wasmUrl: sharedPdfjs().assetUrl('wasm/'),
                     withCredentials: true,
                 })
                 pdf = await loadingTask.promise

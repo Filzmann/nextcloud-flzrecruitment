@@ -177,7 +177,10 @@ Der Befehl verwendet keine Zugangsdaten und ist idempotent. Originaltexte und
 PDFs werden app-privat gespeichert; Dateipfade enthalten ausschließlich
 Nachrichten-ID und Inhaltsfingerprint. Die Inline-Vorschau prüft den
 gespeicherten Hash vor jeder Ausgabe und folgt dem Posteingangs- oder
-Bewerbungsscope. PDF.js 6.2.108 wird dafür vollständig app-lokal geladen.
+Bewerbungsscope. PDF.js 6.2.108 wird dafür vollständig app-lokal geladen –
+das dynamische Importieren und die Worker-/Font-/CMap-Konfiguration übernimmt
+der zentrale flz_shared-Browser-Loader `js/shared/pdfjs-loader.js`
+(`window.OCA.FlzRecruitment.Shared.pdfjs`).
 Markierungen und Feldverknüpfungen bleiben außerhalb des Original-PDFs; das
 Ergänzen erfordert `manage_documents` und das jeweilige Feldrecht. Bestehende
 strukturierte Werte werden nicht still überschrieben, und der freie

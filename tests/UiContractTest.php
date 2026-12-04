@@ -96,6 +96,18 @@ TestRunner::test('app shell exposes accessible tabs, status and error regions', 
     assertTrue(str_contains($main, "contactNode(detail.person.phone, 'phone')"), 'Applicant phone is not a tel contact action');
     assertTrue(str_contains($main, 'api.documentUrl'), 'PDF originals have no scoped inline viewer URL');
     assertTrue(str_contains($template, "modules/pdf-lightbox"), 'The app-local PDF lightbox module is not loaded');
+    $pdfLoaderInclude = "addScript('flzrecruitment', 'shared/pdfjs-loader');";
+    $pdfLightboxInclude = "addScript('flzrecruitment', 'modules/pdf-lightbox');";
+    assertTrue(str_contains($template, $pdfLoaderInclude), 'The shared pdfjs-loader is not included in the template');
+    assertTrue(
+        strpos($template, $pdfLoaderInclude) !== false
+        && strpos($template, $pdfLightboxInclude) !== false
+        && strpos($template, $pdfLoaderInclude) < strpos($template, $pdfLightboxInclude),
+        'The shared pdfjs-loader must be loaded before the PDF lightbox module',
+    );
+    $pdfLightboxSource = file_get_contents(dirname(__DIR__) . '/js/modules/pdf-lightbox.js');
+    assertTrue($pdfLightboxSource !== false && !str_contains($pdfLightboxSource, 'pdf.min.mjs'), 'The PDF lightbox must not import the pdfjs vendor asset directly');
+    assertTrue($pdfLightboxSource !== false && str_contains($pdfLightboxSource, 'Shared?.pdfjs'), 'The PDF lightbox must consume window.OCA.FlzRecruitment.Shared.pdfjs');
     assertTrue(str_contains($template, "modules/rich-text-editor"), 'The small status-mail RTE is not loaded before the main UI');
     assertTrue(str_contains($main, 'RecruitmentPdfLightbox'), 'PDF originals are not opened through the lightbox');
     assertTrue(str_contains($main, 'PDF in Lightbox öffnen'), 'Documents have no explicit lightbox action');

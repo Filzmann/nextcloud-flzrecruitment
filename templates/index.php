@@ -15,6 +15,7 @@ if ($_['hasRecruitmentAccess'] ?? false) {
     Util::addScript('flzrecruitment', 'modules/application-workbench');
     Util::addScript('flzrecruitment', 'modules/settings-navigation');
     Util::addScript('flzrecruitment', 'modules/dialog-overlay');
+    Util::addScript('flzrecruitment', 'shared/pdfjs-loader');
     Util::addScript('flzrecruitment', 'modules/pdf-lightbox');
     Util::addScript('flzrecruitment', 'modules/sanitize-html');
     Util::addScript('flzrecruitment', 'modules/rich-text-editor');

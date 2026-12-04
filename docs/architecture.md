@@ -314,7 +314,15 @@ Kategorie-A-Paket `flz_shared/packages/pdfjs` (ADR 0001); die app-lokale Kopie
 im CycloneDX-Inventar gepinnt. Der Parent-Scanner erzwingt pro PURL
 identische Baumhashes über alle Apps hinweg. Es gibt keine Laufzeitabfrage
 an ein CDN und keine Abhängigkeit von internen Assets der Nextcloud-
-PDF-Viewer-App. Canvas und Textschicht erlauben Textauswahl; eine eigene
+PDF-Viewer-App. Das dynamische `import` von `pdf.min.mjs` samt globaler
+`GlobalWorkerOptions`-Konfiguration (Worker-, Font- und CMap-URLs) liegt im
+zentralen Kategorie-A-Browser-Modul `pdfjs-loader` aus `flz_shared`
+(`packages/browser/src/pdfjs-loader.js`, Browser-Bundle 0.3.0), gebündelt als
+`js/shared/pdfjs-loader.js` und exponiert als
+`window.OCA.FlzRecruitment.Shared.pdfjs`
+(`assetUrl()`/`load()`); `templates/index.php` lädt es vor
+`modules/pdf-lightbox`. Die Lightbox- und Markierungslogik bleibt app-lokal.
+Canvas und Textschicht erlauben Textauswahl; eine eigene
 Overlay-Schicht erfasst grafische Bereiche. Eine manuelle Seiten- und
 Quelltexteingabe bleibt als tastaturbedienbarer Alternativweg verfügbar.
 

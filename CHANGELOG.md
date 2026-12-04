@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Zentraler pdfjs-Loader (Kategorie A): Der app-lokale pdfjs-Loader in
+  `js/modules/pdf-lightbox.js` (dynamisches `import` von
+  `js/vendor/pdfjs/pdf.min.mjs` + `GlobalWorkerOptions`) ist durch das Modul
+  `pdfjs-loader` aus dem flz_shared-Browser-Bundle ersetzt
+  (`window.OCA.FlzRecruitment.Shared.pdfjs` mit `assetUrl()`/`load()`).
+  Browser-Bundle `js/shared` neu gebaut (Lock `@filzmann/shared-browser`
+  0.3.0, jetzt inkl. `pdfjs-loader.js`); `templates/index.php` lädt
+  `shared/pdfjs-loader` vor `modules/pdf-lightbox`. `getDocument` erhält nur
+  noch `url`/`wasmUrl`/`withCredentials`, da Worker-, Font- und CMap-URLs
+  global vom Loader gesetzt werden; das js/vendor/pdfjs-Asset bleibt gepinnt
+  und wird unverändert vom Loader geladen. Lightbox-/Markierungslogik bleibt
+  app-lokal; sichtbares Verhalten (URLs, Fehlermeldungen) identisch. Tests:
+  `tests/shared-pdfjs-loader.test.mjs` neu,
+  `tests/pdf-lightbox.test.mjs`/`tests/shared-bundle-runtime.test.mjs` auf den
+  echten Bundle-Loader umgestellt (`run-js.mjs` mit `--experimental-vm-modules`),
+  `UiContractTest`/`PdfJsAssetContractTest` mit Loader-Vertrag;
+  `php tests/run.php` und `node tests/run-js.mjs` grün.
+
 - Migration auf das zentrale Kategorie-A-Modul `SuiteNavigation` aus `flz_shared` 0.5.0 (orgsuite-SuiteMenuCapability-Consumer-Regel Simon 2026-12-01): Vendor-Bundle `vendor/flz-shared` neu gebaut (Lock-Version 0.5.0, inkl. `SuiteNavigation/StandaloneNavigationListener` und `SuiteMenuReader` mit korrekter NC-Schnittstelle `OCP\INavigationManager`, `TYPE_APPS === 'link'`). `lib/Listener/StandaloneNavigationListener.php` ist jetzt eine dünne Subklasse des Vendor-Listeners (app-lokal nur App-ID `flzrecruitment`, Suite `flz` und der exakte Navigationseintrag: id/app `flzrecruitment`, Order 84, Name „Recruitment“, Route `flzrecruitment.page.index`); die DI-Registrierung in `Application.php` übergibt die Parameter inkl. `OCP\Capabilities\ICapabilitiesManager` für den Vendor-`SuiteMenuReader`. Ein app-lokaler `SuiteMenuGateway` existierte nicht. Tests auf die Vendor-Klassen umgebogen (`tests/StandaloneNavigationListenerTest.php` mit allen Szenarien inkl. `menu_apps.flz`-Fallback, Strukturtest `tests/Ui/StandaloneNavigationListenerCapabilityTest.php`); `php tests/run.php` und `node tests/run-js.mjs` grün.
 
 - Die interne Selbstauskunft leitet Retention und Zugriffskategorien je

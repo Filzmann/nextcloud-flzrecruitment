@@ -109,3 +109,23 @@ TestRunner::test('pinned app-local PDF.js assets and license remain reproducible
     $version = file_get_contents($bundleRoot . '/VERSION');
     assertTrue($version !== false && str_contains($version, 'PDF.js 6.2.108'), 'Pinned PDF.js version is not documented');
 });
+
+TestRunner::test('shared pdfjs-loader consumes the pinned app-local PDF.js bundle', static function (): void {
+    $appRoot = dirname(__DIR__);
+    $loaderPath = $appRoot . '/js/shared/pdfjs-loader.js';
+    assertTrue(is_file($loaderPath), 'The shared pdfjs-loader bundle file is missing');
+    $loader = (string)file_get_contents($loaderPath);
+    assertTrue(
+        str_contains($loader, "linkTo('flzrecruitment', `js/vendor/pdfjs/"),
+        'The shared pdfjs-loader must resolve assets below js/vendor/pdfjs via OC.linkTo',
+    );
+    assertTrue(
+        str_contains($loader, "import(assetUrl('pdf.min.mjs'))"),
+        'The shared pdfjs-loader must lazy-load the pinned pdf.min.mjs',
+    );
+    assertTrue(!str_contains($loader, '__APP_ID__') && !str_contains($loader, '__APP_NAMESPACE__'), 'Bundle placeholders must be replaced');
+
+    $lock = json_decode((string)file_get_contents($appRoot . '/js/shared/flz-shared.lock.json'), true, 512, JSON_THROW_ON_ERROR);
+    assertSame('0.3.0', $lock['packages']['browser']['version'] ?? null, 'The browser bundle lock must pin @filzmann/shared-browser 0.3.0 (with pdfjs-loader)');
+    assertSame('window.OCA.FlzRecruitment.Shared', $lock['browser_global'] ?? null, 'The browser bundle global changed');
+});
