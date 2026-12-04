@@ -257,6 +257,7 @@ Geplante Erweiterungen stehen in der [Roadmap](ROADMAP.md).
 - [Architektur](docs/architecture.md)
 - [Lokalisierungsinventar](docs/l10n-inventory.md)
 - [Manuelle Abnahme](docs/manual-acceptance.md)
+- [Handbuch](docs/manual/HANDBUCH.md)
 - [Drittanbieterhinweise](THIRD_PARTY.md)
 - [Roadmap](ROADMAP.md)
 - [Changelog](CHANGELOG.md)

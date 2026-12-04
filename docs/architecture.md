@@ -290,7 +290,12 @@ persistierten SHA-256-Wert geprüft. Die Antwort ist `application/pdf`, inline,
 privat, nicht cachebar, mit `nosniff` und einer Sandbox-CSP.
 
 Die Oberfläche rendert PDFs über die app-lokal gebündelte und gepinnte
-PDF.js-Version 6.2.108 in einer modalen Lightbox. Es gibt keine Laufzeitabfrage
+PDF.js-Version 6.2.108 in einer modalen Lightbox. Die zentrale Quelle ist das
+Kategorie-A-Paket `flz_shared/packages/pdfjs` (ADR 0001); die app-lokale Kopie
+`js/vendor/pdfjs` wird reproduzierbar daraus gebaut
+(`php scripts/build-app-bundle.php --component=pdfjs` in `flz_shared`) und ist
+im CycloneDX-Inventar gepinnt. Der Parent-Scanner erzwingt pro PURL
+identische Baumhashes über alle Apps hinweg. Es gibt keine Laufzeitabfrage
 an ein CDN und keine Abhängigkeit von internen Assets der Nextcloud-
 PDF-Viewer-App. Canvas und Textschicht erlauben Textauswahl; eine eigene
 Overlay-Schicht erfasst grafische Bereiche. Eine manuelle Seiten- und
