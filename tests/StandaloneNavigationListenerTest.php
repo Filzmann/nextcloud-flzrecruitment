@@ -42,11 +42,11 @@ namespace OCP\App {
         interface IAppManager { public function isEnabledForUser($appId, $user = null); }
     }
 }
-namespace OCP\Capabilities {
-    if (!interface_exists(ICapabilitiesManager::class)) {
-        interface ICapabilitiesManager {
-            public function registerCapability(callable $callable): void;
-            public function getCapabilities(): array;
+namespace OC {
+    if (!class_exists(CapabilitiesManager::class)) {
+        class CapabilitiesManager {
+            public function registerCapability(callable $callable): void {}
+            public function getCapabilities(bool $public = false, bool $initialState = false): array { return []; }
         }
     }
 }
@@ -54,7 +54,7 @@ namespace OCP\Capabilities {
 namespace {
     use OCA\FlzRecruitment\Listener\StandaloneNavigationListener;
     use OCP\App\IAppManager;
-    use OCP\Capabilities\ICapabilitiesManager;
+    use OC\CapabilitiesManager;
     use OCP\IL10N;
     use OCP\INavigationManager;
     use OCP\IURLGenerator;
@@ -87,11 +87,11 @@ namespace {
         };
     }
 
-    function createCapabilitiesManager(array $capabilities, bool $throws = false): ICapabilitiesManager {
-        return new class($capabilities, $throws) implements ICapabilitiesManager {
+    function createCapabilitiesManager(array $capabilities, bool $throws = false): CapabilitiesManager {
+        return new class($capabilities, $throws) extends CapabilitiesManager {
             public function __construct(private array $capabilities, private bool $throws) {}
             public function registerCapability(callable $callable): void {}
-            public function getCapabilities(): array {
+            public function getCapabilities(bool $public = false, bool $initialState = false): array {
                 if ($this->throws) { throw new \RuntimeException('capabilities broken'); }
                 return $this->capabilities;
             }

@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 namespace OCP { interface IRequest {} }
-namespace OCP\Capabilities { interface ICapabilitiesManager { public function getCapabilities(): array; } }
-namespace OCP { final class Server { public static array $capabilities = []; public static function get(string $class): object { if ($class === '\\OC\\CapabilitiesManager') { return new class implements \OCP\Capabilities\ICapabilitiesManager { public function getCapabilities(): array { return \OCP\Server::$capabilities; } }; } throw new \RuntimeException('unknown service: ' . $class); } } }
+namespace OC { class CapabilitiesManager { public function getCapabilities(bool $public = false, bool $initialState = false): array { return []; } } }
+namespace OCP { final class Server { public static array $capabilities = []; public static function get(string $class): object { if ($class === '\\OC\\CapabilitiesManager') { return new class extends \OC\CapabilitiesManager { public function getCapabilities(bool $public = false, bool $initialState = false): array { return \OCP\Server::$capabilities; } }; } throw new \RuntimeException('unknown service: ' . $class); } } }
 namespace OCA\FlzRecruitment\AppInfo { final class Application { public const APP_ID='flzrecruitment'; } }
 namespace OCP\AppFramework { class Controller {public function __construct(string $appId,\OCP\IRequest $request){}}final class Http{public const STATUS_FORBIDDEN=403;} }
 namespace OCP\AppFramework\Http { final class TemplateResponse {public function __construct(public string $app,public string $template,public array $params=[],public string $renderAs='',public int $status=200){}} }
