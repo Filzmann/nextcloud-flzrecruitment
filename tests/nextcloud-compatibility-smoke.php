@@ -44,7 +44,7 @@ return [
     'uiPath' => '/index.php/apps/flzrecruitment/',
     'preGrantUiStatuses' => [200],
     'postGrantUiStatuses' => [200],
-    'grantService' => OCA\FlzRecruitment\Service\TemporaryAdminAccessService::class,
+    'grantService' => OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService::class,
     'grantManagerGroups' => ['Datenschutzbeauftragte'],
     'permissionProbe' => static fn(string $uid): bool => OCP\Server::get(RecruitmentAccessService::class)
         ->canSomewhere(RecruitmentAccessService::VIEW),

@@ -7,7 +7,7 @@ namespace OCA\FlzRecruitment\Controller;
 use OCA\FlzRecruitment\AppInfo\Application;
 use OCA\FlzRecruitment\Exception\AccessDeniedException;
 use OCA\FlzRecruitment\Service\RecruitmentAccessService;
-use OCA\FlzRecruitment\Service\TemporaryAdminAccessService;
+use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -19,7 +19,7 @@ final class PageController extends Controller {
     public function __construct(
         IRequest $request,
         private RecruitmentAccessService $access,
-        private TemporaryAdminAccessService $temporaryAdminAccess,
+        private TemporaryAdminAccessManager $temporaryAdminAccess,
     ) {
         parent::__construct(Application::APP_ID, $request);
     }
@@ -27,7 +27,7 @@ final class PageController extends Controller {
     #[NoAdminRequired]
     #[NoCSRFRequired]
     public function index(): TemplateResponse {
-        $canManageAdminAccess = $this->temporaryAdminAccess->canManage();
+        $canManageAdminAccess = $this->temporaryAdminAccess->canManageGrants();
         $dpActive = false;
         try {
             $caps = \OCP\Server::get('\\OC\\CapabilitiesManager')->getCapabilities();

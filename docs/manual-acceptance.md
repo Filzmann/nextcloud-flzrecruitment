@@ -230,6 +230,31 @@ Begründung verpflichtend.
 | M5 | CSRF und Wirksamkeitsende | Schreibrequests ohne gültigen Requesttoken senden, danach eine Freigabe widerrufen, ablaufen lassen sowie dem Ziel den nativen Adminstatus entziehen. | Requests ohne Token mutieren nichts; Widerruf, Ablauf und Adminverlust beenden den fachlichen Zugriff sofort. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 
 
+## Bedienungsregression (Release-Gate)
+
+Verbindliches Prinzip ab 2026-12-04: „Was funktioniert, darf bleiben“. Vor
+jedem Release ist eine nachvollziehbare Auswirkungsanalyse des erlernten
+Bedienablaufs zu dokumentieren; unbegründete Bedienungsregressionen oder
+fehlende verpflichtende Nachweise blockieren die reguläre Freigabe. Details
+stehen im lokalen Skill `work-in-nextcloud-app` (Abschnitt „UI and
+accessibility contract“).
+
+Dokumentierter Referenzstand bei Einführung (2026-12-04): Entwicklungsreferenzstand `HEAD` des Repositories (als Entwicklungsstand gekennzeichnet, nicht als freigegeben), Nextcloud 35.0.3 (lokale DDEV-Runtime).
+
+| Feld | Eintrag |
+|---|---|
+| Referenzstand (Release/Tag/Commit) | |
+| Plattformversion (Nextcloud) | |
+| Referenzstand freigegeben? | [ ] ja [ ] nein – dann eindeutig als Entwicklungsreferenzstand kennzeichnen, nicht als freigegeben ausgeben |
+| Betroffene Rollen | |
+| Betroffene Kernabläufe | |
+
+| ID | Kernablauf | Geprüfte semantische Merkmale | Ergebnis | Warum/Beleg/Abweichung |
+|---|---|---|---|---|
+| R1 | Einstieg und Arbeitsübersicht (Bewerbungs-Workbench) | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R2 | Statusmail-Entwürfe und Versand | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R3 | Zeitlich begrenzter Admin-Vollzugriff (Abschnitt M) | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+
 ## Abschlussentscheidung
 
 | Feld | Eintrag |

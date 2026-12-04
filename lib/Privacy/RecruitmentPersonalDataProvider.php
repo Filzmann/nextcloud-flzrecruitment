@@ -14,7 +14,7 @@ use OCA\FlzDataProtection\PublicApi\V1\PersonalDataRequest;
 use OCA\FlzDataProtection\PublicApi\V1\ProviderDescriptor;
 use OCA\FlzRecruitment\AppInfo\Application;
 use OCA\FlzRecruitment\Repository\RecruitmentRepository;
-use OCA\FlzRecruitment\Repository\TemporaryAdminAccessRepository;
+use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
 use OCP\IL10N;
 
 final class RecruitmentPersonalDataProvider implements PersonalDataProvider
@@ -42,7 +42,7 @@ final class RecruitmentPersonalDataProvider implements PersonalDataProvider
     }
     public function __construct(
         private RecruitmentRepository $repository,
-        private TemporaryAdminAccessRepository $adminAccess,
+        private TemporaryAdminAccessRepositoryInterface $adminAccess,
         private ?IL10N $l10n = null,
     )
     {

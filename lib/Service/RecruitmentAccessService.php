@@ -7,6 +7,7 @@ namespace OCA\FlzRecruitment\Service;
 use OCA\FlzRecruitment\Exception\AccessDeniedException;
 use OCA\FlzRecruitment\Organization\OrganizationSnapshot;
 use OCA\FlzRecruitment\Organization\OrganizationSnapshotService;
+use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
