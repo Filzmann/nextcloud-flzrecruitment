@@ -258,7 +258,12 @@
     }
 
     function mailBodyHtml(body, format = 'plain') {
-        if (format === 'html') return String(body || '')
+        if (format === 'html') {
+            const sanitizer = root.RecruitmentSanitizeHtml && root.RecruitmentSanitizeHtml.sanitizeHtml
+            if (sanitizer) return sanitizer(body)
+            // fail-closed ohne Sanitizer-Modul: HTML als Text escapen
+            return String(body || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]))
+        }
         const escaped = String(body || '').trim()
             .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
             .replaceAll('"', '&quot;').replaceAll("'", '&#039;')

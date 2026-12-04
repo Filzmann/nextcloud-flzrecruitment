@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 
 const filename = fileURLToPath(new URL('../js/modules/rich-text-editor.js', import.meta.url))
 const source = readFileSync(filename, 'utf8')
+const sanitizeFilename = fileURLToPath(new URL('../js/modules/sanitize-html.js', import.meta.url))
+const sanitizeSource = readFileSync(sanitizeFilename, 'utf8')
 const commands = []
 
 class FakeElement {
@@ -27,9 +29,11 @@ const document = {
     createElement: (tag) => new FakeElement(tag),
     execCommand: (command, _ui, value) => { commands.push([command, value]); return true },
 }
-const window = { document, prompt: () => 'https://example.invalid/info' }
+const window = { document, prompt: () => 'https://example.invalid/info', DOMPurify: { sanitize: (value) => value } }
 window.window = window
-vm.runInContext(source, vm.createContext({ window, document }), { filename })
+const context = vm.createContext({ window, document })
+vm.runInContext(sanitizeSource, context, { filename: sanitizeFilename })
+vm.runInContext(source, context, { filename })
 
 const editor = window.RecruitmentRichTextEditor.create({ name: 'body', html: '<p>Hallo</p>' })
 assert.equal(editor.value(), '<p>Hallo</p>')

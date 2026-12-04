@@ -76,11 +76,14 @@ namespace OCA\FlzRecruitment\Service {
         public array $allowed = [];
         /** @var list<string> */
         public array $required = [];
+        /** @var list<array{0: string, 1: mixed}> */
+        public array $requiredApplications = [];
         public bool $isAdmin = false;
         public bool $manageInbox = false;
         public bool $managePermissionMatrix = false;
         public function require(string $capability, ?array $application = null): void {
             $this->required[] = $capability;
+            $this->requiredApplications[] = [$capability, $application['id'] ?? null];
             if (!in_array($capability, $this->allowed, true)) {
                 throw new \OCA\FlzRecruitment\Exception\AccessDeniedException('Keine Berechtigung.');
             }
@@ -372,6 +375,17 @@ namespace {
     $response = $controller->assignInboxMessage(21, 7, 1, ['email' => 'korrigiert@example.invalid']);
     $assert($response->getData()['applicationId'] === 7, 'Inbox assignment is not forwarded.');
     $assert($inbox->calls[1] === ['assign', [21, 7, 1, 'editor-user', ['email' => 'korrigiert@example.invalid']]], 'Inbox assignment uses the wrong arguments.');
+    $assert(in_array([RecruitmentAccessService::EDIT_APPLICATIONS, 7], $access->requiredApplications, true), 'Inbox assignment must require edit rights scoped to the target application object.');
+
+    $access->allowed = array_values(array_diff($access->allowed, [RecruitmentAccessService::EDIT_APPLICATIONS]));
+    $access->required = [];
+    $access->requiredApplications = [];
+    $inboxCallCount = count($inbox->calls);
+    $response = $controller->assignInboxMessage(21, 7, 1, []);
+    $assert($response->getStatus() === Http::STATUS_FORBIDDEN, 'Inbox-only access can assign a message into an application without scoped edit rights.');
+    $assert(count($inbox->calls) === $inboxCallCount, 'Denied inbox assignment reaches the mail service.');
+    $assert($access->required === ['manage_unassigned_inbox', RecruitmentAccessService::EDIT_APPLICATIONS], 'Inbox assignment must require the inbox gate and scoped edit rights.');
+    $access->allowed[] = RecruitmentAccessService::EDIT_APPLICATIONS;
 
     $access->allowed = array_values(array_diff($access->allowed, [RecruitmentAccessService::EDIT_APPLICATIONS]));
     $access->required = [];

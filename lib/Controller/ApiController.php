@@ -194,6 +194,8 @@ final class ApiController extends Controller {
     public function assignInboxMessage(int $id, int $applicationId, int $version, array $acceptedSuggestions = []): JSONResponse {
         return $this->respond(function () use ($id, $applicationId, $version, $acceptedSuggestions): array {
             $this->access->requireManageUnassignedInbox();
+            $application = $this->useCases->applicationSummary($applicationId);
+            $this->access->require(RecruitmentAccessService::EDIT_APPLICATIONS, $application);
             return $this->inboxService->assign($id, $applicationId, $version, $this->access->currentUid(), $acceptedSuggestions);
         });
     }

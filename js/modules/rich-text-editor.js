@@ -11,6 +11,10 @@
         ['removeFormat', translate('flzrecruitment', 'Formatierung entfernen'), translate('flzrecruitment', 'Format löschen')],
     ]
 
+    // Fail-closed: ohne Sanitizer-Modul wird escapt, nie roh injiziert.
+    const sanitize = (root.RecruitmentSanitizeHtml && root.RecruitmentSanitizeHtml.sanitizeHtml)
+        || ((value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c])))
+
     function create({ name = 'body', html = '' } = {}) {
         const wrapper = root.document.createElement('div')
         wrapper.className = 'flzrecruitment-rte'
@@ -21,7 +25,7 @@
         const editable = root.document.createElement('div')
         editable.className = 'flzrecruitment-rte__content'
         editable.contentEditable = 'true'
-        editable.innerHTML = html
+        editable.innerHTML = sanitize(html)
         editable.setAttribute('role', 'textbox')
         editable.setAttribute('aria-multiline', 'true')
         editable.setAttribute('aria-label', 'HTML-Nachrichtentext')
@@ -56,7 +60,7 @@
         return {
             element: wrapper,
             value: () => editable.innerHTML.trim(),
-            setValue: (value) => { editable.innerHTML = value },
+            setValue: (value) => { editable.innerHTML = sanitize(value) },
             insertText: (text) => execute('insertText', text),
             focus: () => editable.focus(),
         }
