@@ -118,6 +118,8 @@ werden wegen der sensiblen Vertragsstammdaten nicht automatisch kopiert.
 
 Die App bleibt eigenständig installierbar. Ab zwei aktivierten FLZ-Fachprodukten
 ersetzt OrgSuite den einzelnen Nextcloud-Einstieg durch das gemeinsame FLZ-Menü.
+
+- **Menü**: Ohne aktive OrgSuite registriert die App ihren eigenen Hauptnavigationseintrag „Recruitment“ (id/app `flzrecruitment`, Order 84, Route `flzrecruitment.page.index`); bei aktiver OrgSuite entscheidet der öffentliche `SuiteMenuCapability`-Vertrag (verbindliche Fallback-Regel Simon 2026-12-01: eigener Eintrag auch bei `menu_enabled === false` oder wenn `flzrecruitment` in `menu_apps.flz` fehlt). Die Consumer-Regel liegt zentral im Kategorie-A-Modul `SuiteNavigation` aus dem app-lokalen Vendor-Bundle `flz_shared` 0.5.0 (`SuiteMenuReader` auf der öffentlichen `OCP\Capabilities\ICapabilitiesManager`-API); private Nextcloud-APIs werden nicht verwendet. Navigation erteilt keine Rechte.
 Filzmann Recruitment ist Bestandteil des vollständigen Filzmann Nextcloud Plugins-Pakets und wird
 zusätzlich als eigenes Produktpaket mit LocalBase, `flz_organization` und
 OrgSuite gebaut.

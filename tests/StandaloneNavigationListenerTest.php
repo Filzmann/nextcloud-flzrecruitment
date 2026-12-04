@@ -32,23 +32,36 @@ namespace OCP {
     if (!interface_exists(IUserSession::class)) {
         interface IUserSession { public function getUser(): ?IUser; }
     }
-}
-namespace OCP {
+    // Korrekte NC-Schnittstelle: OCP\INavigationManager (NICHT die Variante unter OCP\Navigation)
     if (!interface_exists(INavigationManager::class)) {
         interface INavigationManager { public const TYPE_APPS = 'link'; public function add(callable $entry): void; }
     }
 }
-namespace OCP\App { if (!interface_exists(IAppManager::class)) { interface IAppManager { public function isEnabledForUser($appId, $user = null); } } }
+namespace OCP\App {
+    if (!interface_exists(IAppManager::class)) {
+        interface IAppManager { public function isEnabledForUser($appId, $user = null); }
+    }
+}
+namespace OCP\Capabilities {
+    if (!interface_exists(ICapabilitiesManager::class)) {
+        interface ICapabilitiesManager {
+            public function registerCapability(callable $callable): void;
+            public function getCapabilities(): array;
+        }
+    }
+}
 
 namespace {
     use OCA\FlzRecruitment\Listener\StandaloneNavigationListener;
     use OCP\App\IAppManager;
+    use OCP\Capabilities\ICapabilitiesManager;
     use OCP\IL10N;
     use OCP\INavigationManager;
     use OCP\IURLGenerator;
     use OCP\IUser;
     use OCP\IUserSession;
     use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
+    use OCP\EventDispatcher\Event;
 
     $l10n = new class implements IL10N {
         public function t(string $text, $parameters = []): string { return $text; }
@@ -59,25 +72,149 @@ namespace {
     };
     $user = new class implements IUser { public function getUID(): string { return 'navigation-user'; } };
     $session = new class($user) implements IUserSession { public function __construct(private ?IUser $user) {} public function getUser(): ?IUser { return $this->user; } };
-    $apps = new class implements IAppManager { public bool $suiteEnabled = false; public function isEnabledForUser($appId, $user = null): bool { return $appId === 'orgsuite' && $this->suiteEnabled; } };
-    $navigation = new class implements INavigationManager { public array $entries = []; public function add(callable $entry): void { $this->entries[] = $entry; } };
+    $noSession = new class implements IUserSession { public function getUser(): ?IUser { return null; } };
     $url = new class implements IURLGenerator {
         public function linkToRoute(string $routeName, array $arguments = []): string { return '/route/' . $routeName; }
         public function imagePath(string $appName, string $file): string { return '/image/' . $appName . '/' . $file; }
     };
 
-    $listener = new StandaloneNavigationListener($session, $apps, $navigation, $url, $l10n);
-    $listener->handle(new LoadAdditionalEntriesEvent());
-    $entry = ($navigation->entries[0] ?? static fn(): array => [])();
-    if (($entry['id'] ?? null) !== 'flzrecruitment' || ($entry['href'] ?? null) !== '/route/flzrecruitment.page.index' || ($entry['name'] ?? null) !== 'Recruitment') {
-        throw new RuntimeException('Filzmann Recruitment erhält keinen Standalone-Einstieg in der Navigation.');
+    function createAppManager(bool $orgsuiteEnabled): IAppManager {
+        return new class($orgsuiteEnabled) implements IAppManager {
+            public function __construct(private bool $enabled) {}
+            public function isEnabledForUser($appId, $user = null): bool {
+                return $this->enabled && $appId === 'orgsuite';
+            }
+        };
     }
 
-    $apps->suiteEnabled = true;
-    $listener->handle(new LoadAdditionalEntriesEvent());
-    if (count($navigation->entries) !== 1) {
-        throw new RuntimeException('Aktive OrgSuite unterdrückt den Recruitment-Standalone-Einstieg nicht.');
+    function createCapabilitiesManager(array $capabilities, bool $throws = false): ICapabilitiesManager {
+        return new class($capabilities, $throws) implements ICapabilitiesManager {
+            public function __construct(private array $capabilities, private bool $throws) {}
+            public function registerCapability(callable $callable): void {}
+            public function getCapabilities(): array {
+                if ($this->throws) { throw new \RuntimeException('capabilities broken'); }
+                return $this->capabilities;
+            }
+        };
     }
+
+    function createNavigationManager(): INavigationManager {
+        return new class implements INavigationManager {
+            public array $entries = [];
+            public function add(callable $entry): void { $this->entries[] = $entry; }
+        };
+    }
+
+    function assertNavigationCount(INavigationManager $nav, int $expectedCount, string $testName): void {
+        if (count($nav->entries) !== $expectedCount) {
+            throw new RuntimeException("$testName: Expected $expectedCount entries, got " . count($nav->entries));
+        }
+    }
+
+    function assertNavigationEntry(INavigationManager $nav, int $index, array $expected, string $testName): void {
+        if (!isset($nav->entries[$index])) {
+            throw new RuntimeException("$testName: Entry at index $index not found");
+        }
+        $entry = ($nav->entries[$index])();
+        foreach ($expected as $key => $value) {
+            if (($entry[$key] ?? null) !== $value) {
+                throw new RuntimeException("$testName: Entry[$key] expected '" . var_export($value, true) . "', got '" . var_export($entry[$key] ?? null, true) . "'");
+            }
+        }
+    }
+
+    /** Exakt bisheriger Navigationseintrag der App (unveraendert: order 84, name Recruitment, route flzrecruitment.page.index). */
+    $expectedEntry = [
+        'id' => 'flzrecruitment',
+        'type' => 'link',
+        'app' => 'flzrecruitment',
+        'href' => '/route/flzrecruitment.page.index',
+        'icon' => '/image/flzrecruitment/app.svg',
+        'name' => 'Recruitment',
+        'order' => 84,
+    ];
+
+    // Fremdes Event wird ignoriert.
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($session, createAppManager(false), $nav, createCapabilitiesManager([]), $url, $l10n);
+    $listener->handle(new Event());
+    assertNavigationCount($nav, 0, 'Test (0) fremdes Event');
+
+    // Kein eingeloggter Nutzer: keine Navigation.
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($noSession, createAppManager(false), $nav, createCapabilitiesManager([]), $url, $l10n);
+    $listener->handle(new LoadAdditionalEntriesEvent());
+    assertNavigationCount($nav, 0, 'Test (0b) ohne Session');
+
+    // Test (a): orgsuite disabled -> eigener Eintrag (bisheriges Verhalten)
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($session, createAppManager(false), $nav, createCapabilitiesManager([]), $url, $l10n);
+    $listener->handle(new LoadAdditionalEntriesEvent());
+    assertNavigationCount($nav, 1, 'Test (a)');
+    assertNavigationEntry($nav, 0, $expectedEntry, 'Test (a)');
+
+    // Test (b): orgsuite enabled + menu_enabled=true -> KEIN eigener Eintrag
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($session, createAppManager(true), $nav, createCapabilitiesManager(['orgsuite' => ['menu_enabled' => true]]), $url, $l10n);
+    $listener->handle(new LoadAdditionalEntriesEvent());
+    assertNavigationCount($nav, 0, 'Test (b)');
+
+    // Test (c): orgsuite enabled + menu_enabled=false -> eigener Eintrag
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($session, createAppManager(true), $nav, createCapabilitiesManager(['orgsuite' => ['menu_enabled' => false]]), $url, $l10n);
+    $listener->handle(new LoadAdditionalEntriesEvent());
+    assertNavigationCount($nav, 1, 'Test (c)');
+    assertNavigationEntry($nav, 0, $expectedEntry, 'Test (c)');
+
+    // Test (d): orgsuite enabled + Capability-Zugriff wirft -> KEIN eigener Eintrag (defensiver Default)
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($session, createAppManager(true), $nav, createCapabilitiesManager([], throws: true), $url, $l10n);
+    $listener->handle(new LoadAdditionalEntriesEvent());
+    assertNavigationCount($nav, 0, 'Test (d)');
+
+    // Test (d2): orgsuite enabled + Capability fehlt komplett -> KEIN eigener Eintrag
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($session, createAppManager(true), $nav, createCapabilitiesManager([]), $url, $l10n);
+    $listener->handle(new LoadAdditionalEntriesEvent());
+    assertNavigationCount($nav, 0, 'Test (d2)');
+
+    // Test (e): orgsuite enabled + menu_enabled=true + menu_apps enthaelt flzrecruitment -> KEIN eigener Eintrag
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($session, createAppManager(true), $nav, createCapabilitiesManager(['orgsuite' => ['menu_enabled' => true, 'menu_apps' => ['flz' => ['flzcalendar', 'flzrecruitment'], 'br' => ['brtop']]]]), $url, $l10n);
+    $listener->handle(new LoadAdditionalEntriesEvent());
+    assertNavigationCount($nav, 0, 'Test (e)');
+
+    // Test (f): orgsuite enabled + menu_enabled=true + menu_apps ohne flzrecruitment -> eigener Eintrag (menu_apps-Fallback gegen stilles Verschwinden)
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($session, createAppManager(true), $nav, createCapabilitiesManager(['orgsuite' => ['menu_enabled' => true, 'menu_apps' => ['flz' => ['flzcalendar', 'flzplaner'], 'br' => ['brtop']]]]), $url, $l10n);
+    $listener->handle(new LoadAdditionalEntriesEvent());
+    assertNavigationCount($nav, 1, 'Test (f)');
+    assertNavigationEntry($nav, 0, $expectedEntry, 'Test (f)');
+
+    // Test (g): orgsuite enabled + menu_enabled=true + menu_apps fehlt (alte OrgSuite) -> KEIN eigener Eintrag (Abwaertskompatibilitaet)
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($session, createAppManager(true), $nav, createCapabilitiesManager(['orgsuite' => ['menu_enabled' => true]]), $url, $l10n);
+    $listener->handle(new LoadAdditionalEntriesEvent());
+    assertNavigationCount($nav, 0, 'Test (g)');
+
+    // Test (h): menu_enabled ist kein bool -> ungueltige Capability, kein eigener Eintrag
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($session, createAppManager(true), $nav, createCapabilitiesManager(['orgsuite' => ['menu_enabled' => 'yes', 'menu_apps' => ['flz' => []]]]), $url, $l10n);
+    $listener->handle(new LoadAdditionalEntriesEvent());
+    assertNavigationCount($nav, 0, 'Test (h)');
+
+    // Test (i): null CapabilitiesManager (Fallback-Reader) + orgsuite disabled -> eigener Eintrag
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($session, createAppManager(false), $nav, null, $url, $l10n);
+    $listener->handle(new LoadAdditionalEntriesEvent());
+    assertNavigationCount($nav, 1, 'Test (i)');
+    assertNavigationEntry($nav, 0, $expectedEntry, 'Test (i)');
+
+    // Test (j): null CapabilitiesManager (Fallback-Reader) + orgsuite enabled -> kein eigener Eintrag
+    $nav = createNavigationManager();
+    $listener = new StandaloneNavigationListener($session, createAppManager(true), $nav, null, $url, $l10n);
+    $listener->handle(new LoadAdditionalEntriesEvent());
+    assertNavigationCount($nav, 0, 'Test (j)');
 
     echo "Filzmann Recruitment standalone navigation test passed\n";
 }

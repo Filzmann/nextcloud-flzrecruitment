@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitFlzRecruitmentFlzSharedd0e54ffa1498a63e
+class ComposerStaticInitFlzRecruitmentFlzShared20b8a9f1ed8732ca
 {
     public static $prefixLengthsPsr4 = array (
         'O' => 
@@ -36,14 +36,16 @@ class ComposerStaticInitFlzRecruitmentFlzSharedd0e54ffa1498a63e
         'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\Service\\AppLogger' => __DIR__ . '/../..' . '/src/Service/AppLogger.php',
         'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\Service\\DemoAccountProvisioningService' => __DIR__ . '/../..' . '/src/Service/DemoAccountProvisioningService.php',
         'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\Service\\GroupProvisioningService' => __DIR__ . '/../..' . '/src/Service/GroupProvisioningService.php',
+        'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\StandaloneNavigationListener' => __DIR__ . '/../..' . '/src/SuiteNavigation/StandaloneNavigationListener.php',
+        'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\SuiteMenuReader' => __DIR__ . '/../..' . '/src/SuiteNavigation/SuiteMenuReader.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzRecruitmentFlzSharedd0e54ffa1498a63e::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitFlzRecruitmentFlzSharedd0e54ffa1498a63e::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitFlzRecruitmentFlzSharedd0e54ffa1498a63e::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzRecruitmentFlzShared20b8a9f1ed8732ca::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitFlzRecruitmentFlzShared20b8a9f1ed8732ca::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitFlzRecruitmentFlzShared20b8a9f1ed8732ca::$classMap;
 
         }, null, ClassLoader::class);
     }
