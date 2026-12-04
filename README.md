@@ -141,7 +141,12 @@ Das committable Browser-Bundle `js/shared` (flz_shared
 `@filzmann/shared-browser` 0.4.0, inkl. `api-client.js` und `tabs.js`) stellt
 den HTTP-Transport bereit: `js/modules/api.js` nutzt
 `shared.api.ApiClient`; `templates/index.php` und `templates/admin.php` laden
-`shared/api-client` vor `modules/api`.
+`shared/api-client` vor `modules/api`. Außerdem treibt `shared.ui.Tabs`
+(`js/shared/tabs.js`) die dynamisch gerenderten Tablists in `js/main.js`
+(Haupt-Tabs und Einstellungs-Tabs: Klick, ArrowLeft/ArrowRight/Home/End,
+aria-selected/tabindex-Roving, Panel-Umschaltung über `aria-controls`);
+`templates/index.php` lädt `shared/tabs` vor `main`, und `js/main.js` ruft
+nach jedem Neu-Render einer Tablist `refresh()` auf.
 
 Ein ausschließlich synthetischer, wiederholbarer Demo-Datensatz kann in einer
 bewusst gewählten lokalen Demo- oder Abnahmeumgebung installiert werden:

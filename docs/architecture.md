@@ -25,6 +25,18 @@ Request-Token-Kette `_nc_auth_requestToken` → head-dataset →
 `modules/api`; das Bundle (`js/shared`, Lock 0.4.0 inkl. `tabs.js`) ist
 committable.
 
+Die Tab-Interaktion der dynamisch gerenderten Tablists liegt ebenfalls im
+Bundle: `js/main.js` instanziiert je Tablist (Haupt-Tablist
+`#flzrecruitment-tabs`, Einstellungs-Tablist `.flzrecruitment-settings-nav`)
+eine `shared.ui.Tabs`-Instanz (`window.OCA.FlzRecruitment.Shared.ui.Tabs`,
+`js/shared/tabs.js`) und ruft nach jedem Neu-Render der Tablist `refresh()`,
+damit die neuen Tab-Elemente gebunden werden. `onChange` mappt die Tab-IDs
+zurück auf `showTab(id)` bzw. `showSettingsSection(id, true)`; Klick,
+ArrowLeft/ArrowRight/Home/End, aria-selected/tabindex-Roving und die
+Panel-Umschaltung über `aria-controls` kommen aus dem Bundle, lokale
+Tab-Handler gibt es in `js/main.js` nicht mehr. `templates/index.php` lädt
+`shared/tabs` vor `main`.
+
 Der Browserarbeitsplatz verwendet für Tabelle und Karten dieselbe bereits
 serverseitig berechtigte Bootstrap-Menge. Das reine Workbench-Modul filtert
 und gruppiert diese Daten, erteilt aber keine Rechte. Anlageformulare werden

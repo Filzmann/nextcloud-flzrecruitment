@@ -20,6 +20,7 @@ if ($_['hasRecruitmentAccess'] ?? false) {
     Util::addScript('flzrecruitment', 'modules/pdf-lightbox');
     Util::addScript('flzrecruitment', 'modules/sanitize-html');
     Util::addScript('flzrecruitment', 'modules/rich-text-editor');
+    Util::addScript('flzrecruitment', 'shared/tabs');
     Util::addScript('flzrecruitment', 'main');
 }
 ?>

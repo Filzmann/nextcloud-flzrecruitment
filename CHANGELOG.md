@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Tab-Interaktion (B-tabs, letzter Tab-Consumer): Die dynamisch gerenderten
+  Tablists in `js/main.js` (Haupt-Tablist `renderTabs()`, Einstellungs-Tablist
+  in `renderSettings()`) werden von `shared.ui.Tabs` aus dem Browser-Bundle
+  0.4.0 getrieben (`window.OCA.FlzRecruitment.Shared.ui.Tabs`); das Bundle wird
+  nicht neu gebaut. `templates/index.php` lädt `shared/tabs` vor `main`.
+  Nach jedem Neu-Render einer Tablist wird `refresh()` gerufen, damit die neuen
+  Tab-Elemente gebunden werden; die lokalen Klick-/Keydown-Handler der Tabs
+  entfielen. `onChange` mappt die Tab-IDs zurück auf `showTab(id)` bzw.
+  `showSettingsSection(id, true)`. Sichtbares Verhalten identisch
+  (activeTab-Initialwahl, aria-selected, tabindex-Roving, Panel-Umschaltung,
+  showTab bei Klick/Tastatur, Fokus bei Tastatur); Home/End in der
+  Haupt-Tablist waren bisher nicht belegt und sind neu ein reines
+  Accessibility-Upgrade ohne sichtbare Änderung. Tests:
+  `tests/tabs-ui.test.mjs` (neu: Bindung, Initialwahl, Klick, Pfeiltasten,
+  Home/End, Wrap, Fokus, refresh nach Re-Render), `tests/shared-bundle-runtime.test.mjs`
+  (Tabs-Verhalten inkl. refresh(), Bundle-Vertrag bleibt 0.4.0),
+  `UiContractTest` (Include-Reihenfolge `shared/tabs` vor `main`,
+  `shared.ui.Tabs` + `refresh()` statt lokaler Arrow-Handler).
 - Browser-Bundle `js/shared` auf flz_shared `@filzmann/shared-browser` 0.4.0
   neu gebaut (Lock 0.4.0, jetzt inkl. `tabs.js` mit `shared.ui.Tabs`);
   Vertragstests auf Version/Dateiliste angepasst
