@@ -21,7 +21,7 @@ const context = {
     encodeURIComponent, JSON, String, Intl, Date, Number, Promise, Error,
 }
 
-for (const file of ['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'ui.js']) {
+for (const file of ['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js']) {
     const path = `${rootPath}/js/shared/${file}`
     runInNewContext(readFileSync(path, 'utf8'), context, { filename: path })
 }
@@ -31,6 +31,7 @@ assert.ok(shared?.api?.ApiClient, 'ApiClient fehlt im Bundle.')
 assert.ok(shared?.models?.Model, 'Model fehlt im Bundle.')
 assert.ok(shared?.repositories?.Repository, 'Repository fehlt im Bundle.')
 assert.ok(shared?.ui?.Notice, 'Notice fehlt im Bundle.')
+assert.ok(shared?.ui?.Tabs, 'Tabs (ARIA-Tablist) fehlt im Bundle.')
 assert.ok(shared?.ui?.Overlay && shared?.ui?.AdminAccessOverlay, 'Overlay-Primitives fehlen im Bundle.')
 assert.ok(shared?.l10n?.t, 'l10n-Primitive fehlt im Bundle.')
 assert.ok(shared?.pdfjs?.load && shared?.pdfjs?.assetUrl, 'Der pdfjs-Loader fehlt im Bundle.')

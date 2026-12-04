@@ -70,7 +70,7 @@ final class StatusMailService {
         catch (\Throwable) { throw new ValidationException('Der Versandzeitpunkt ist ungültig.'); }
         $approved = $this->workflow->approveDraft(
             $draft, $subject, $this->bodies->editableHtml($body, $bodyFormat), $recipient, $timing, $requested,
-            new DateTimeImmutable('now', new DateTimeZone('Europe/Berlin')),
+            new DateTimeImmutable('now', new DateTimeZone('UTC')),
             $settings['testMode'] ? $settings['testRecipient'] : '', 'html',
         );
         return $this->repository->approveMailDraft($id, $approved, $version, $actorUid, $jobKey);

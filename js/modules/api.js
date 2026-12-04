@@ -1,6 +1,7 @@
 (function (root) {
     'use strict'
     const translate = typeof t === 'function' ? t : (_app, text, params) => Object.entries(params || {}).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), text)
+    const shared = root.OCA?.FlzRecruitment?.Shared
 
     function currentRequestToken() {
         const token = root._nc_auth_requestToken
@@ -9,33 +10,21 @@
         return typeof token === 'string' && token.trim() !== '' ? token : null
     }
 
-    async function request(path, method = 'GET', body = null) {
-        const headers = { Accept: 'application/json' }
-        if (body !== null) {
-            headers['Content-Type'] = 'application/json'
-        }
-        if (method !== 'GET') {
-            const requestToken = currentRequestToken()
-            if (requestToken === null) {
-                throw new Error(translate('flzrecruitment', 'Der aktuelle CSRF-Token ist nicht verfügbar. Bitte laden Sie die Seite neu.'))
-            }
-            headers.requesttoken = requestToken
-            headers['X-Requested-With'] = 'XMLHttpRequest'
-        }
+    const client = new shared.api.ApiClient({
+        appId: 'flzrecruitment',
+        requestToken: () => currentRequestToken(),
+        errorMessage: (data, status) => data?.message || translate('flzrecruitment', 'Die Anfrage ist fehlgeschlagen.'),
+    })
 
-        const response = await fetch(root.OC.generateUrl('/apps/flzrecruitment' + path), {
-            method,
-            headers,
-            credentials: 'same-origin',
-            body: body === null ? null : JSON.stringify(body),
-        })
-        const payload = await response.json().catch(() => ({}))
-        if (!response.ok) {
-            const error = new Error(payload.message || translate('flzrecruitment', 'Die Anfrage ist fehlgeschlagen.'))
-            error.status = response.status
-            throw error
+    async function request(path, method = 'GET', body = null) {
+        const options = { method }
+        if (method !== 'GET') {
+            options.headers = { 'X-Requested-With': 'XMLHttpRequest' }
         }
-        return payload
+        if (body !== null) {
+            options.body = JSON.stringify(body)
+        }
+        return client.request(path, options)
     }
 
     function requestKey(prefix) {

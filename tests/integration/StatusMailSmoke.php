@@ -60,7 +60,7 @@ try {
     $ids['draft'] = (int)$draft['id'];
     $assert($draft['subject'] === 'Zwischenstand Statusmail-Teststelle', 'Der Vorlagen-Snapshot wurde nicht vollständig aufgelöst.');
 
-    $scheduledAt = new DateTimeImmutable('+1 day', new DateTimeZone('Europe/Berlin'));
+    $scheduledAt = new DateTimeImmutable('+1 day', new DateTimeZone('UTC'));
     $approved = $mail->approveDraft(
         $ids['draft'],
         'Geprüfter Zwischenstand',

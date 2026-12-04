@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+- Browser-Bundle `js/shared` auf flz_shared `@filzmann/shared-browser` 0.4.0
+  neu gebaut (Lock 0.4.0, jetzt inkl. `tabs.js` mit `shared.ui.Tabs`);
+  Vertragstests auf Version/Dateiliste angepasst
+  (`PdfJsAssetContractTest`, `tests/shared-bundle-runtime.test.mjs`).
+- API-Transport (B-api): `js/modules/api.js` nutzt statt eigenem fetch-Transport
+  den gebündelten `shared.api.ApiClient`
+  (`window.OCA.FlzRecruitment.Shared.api.ApiClient`, `appId: 'flzrecruitment'`,
+  `requestToken` aus der bisherigen `_nc_auth_requestToken`/head-dataset/
+  `OC.requestToken`-Kette, `errorMessage` mit bisherigem
+  `message||translate`-Fallback, `error.status` am Fehler). `X-Requested-With:
+  XMLHttpRequest` wird bei non-GET über `options.headers` ergänzt;
+  Endpoint-Methoden `root.RecruitmentApi.*` inkl. `clientKey`/`jobKey` in den
+  Bodies sind unverändert. `templates/index.php` und `templates/admin.php`
+  laden `shared/api-client` vor `modules/api`. Header-Änderung: `requesttoken`
+  und `Content-Type: application/json` werden nun auch bei GET gesendet;
+  `Accept`/`credentials` entfallen (fetch-Default `same-origin`). Fehlender
+  Token wird nicht mehr lokal abgelehnt, sondern serverseitig per CSRF (412)
+  abgewiesen. `tests/api-csrf.test.mjs` auf den echten Bundle-ApiClient
+  umgestellt, `AppIdentityContractTest` prüft Include-Reihenfolge.
+- Zeitzonen-Konvention (B-tz): `StatusMailService::approveDraft()` und
+  `StatusMailDeliveryService::deliverOne()` verankern `now` jetzt in UTC statt
+  Europe/Berlin (Codebase-Konvention). Konsum geprüft: Alle DB-Vergleiche und
+  -Speicher laufen über `PARAM_DATETIME_IMMUTABLE` (instant-basiert, von der
+  Anker-Zeitzone unabhängig), die Anzeige liest `scheduled_at` als UTC; nur die
+  Wanduhr von „Kommender Montag“ (09:00) verschiebt sich von Europe/Berlin auf
+  UTC. `StatusMailWorkflowTest` und `tests/integration/StatusMailSmoke.php`
+  auf UTC-Anker umgestellt; `docs/manual-acceptance.md` (K4) angepasst.
+- CSS (B-css): Tote Fremdprefix-Kopien der Admin-Grant-Warnung
+  (`.flz-room-admin-grant-warning`, `.bq-admin-grant-warning`,
+  `.data-protection-admin-grant-warning` inkl. `summary`-/`__details`-Varianten)
+  aus `css/style.css` entfernt; das Styling kommt aus den injizierten
+  `.flz-shared-warn-trigger`-Styles in `shared/overlay.js`, das Template nutzt
+  bereits `class="flz-shared-warn-trigger"`. Sichtbares Verhalten unverändert.
+
 - Zentraler pdfjs-Loader (Kategorie A): Der app-lokale pdfjs-Loader in
   `js/modules/pdf-lightbox.js` (dynamisches `import` von
   `js/vendor/pdfjs/pdf.min.mjs` + `GlobalWorkerOptions`) ist durch das Modul

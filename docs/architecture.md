@@ -16,6 +16,15 @@ Berechtigungen, Controller und Browseroberfläche. `RecruitmentRepository`
 bindet alle QueryBuilder-Werte. Controller übersetzen HTTP-Anfragen und
 Fehler, entscheiden aber keine Fachregeln.
 
+Der HTTP-Transport des Browsers liegt zentral im flz_shared-Browser-Bundle:
+`js/modules/api.js` baut einen `shared.api.ApiClient`
+(`window.OCA.FlzRecruitment.Shared.api`, `appId: 'flzrecruitment'`) mit der
+Request-Token-Kette `_nc_auth_requestToken` → head-dataset →
+`OC.requestToken` und sendet `X-Requested-With: XMLHttpRequest` bei non-GET.
+`templates/index.php` und `templates/admin.php` laden `shared/api-client` vor
+`modules/api`; das Bundle (`js/shared`, Lock 0.4.0 inkl. `tabs.js`) ist
+committable.
+
 Der Browserarbeitsplatz verwendet für Tabelle und Karten dieselbe bereits
 serverseitig berechtigte Bootstrap-Menge. Das reine Workbench-Modul filtert
 und gruppiert diese Daten, erteilt aber keine Rechte. Anlageformulare werden
@@ -317,7 +326,7 @@ an ein CDN und keine Abhängigkeit von internen Assets der Nextcloud-
 PDF-Viewer-App. Das dynamische `import` von `pdf.min.mjs` samt globaler
 `GlobalWorkerOptions`-Konfiguration (Worker-, Font- und CMap-URLs) liegt im
 zentralen Kategorie-A-Browser-Modul `pdfjs-loader` aus `flz_shared`
-(`packages/browser/src/pdfjs-loader.js`, Browser-Bundle 0.3.0), gebündelt als
+(`packages/browser/src/pdfjs-loader.js`, Browser-Bundle 0.4.0), gebündelt als
 `js/shared/pdfjs-loader.js` und exponiert als
 `window.OCA.FlzRecruitment.Shared.pdfjs`
 (`assetUrl()`/`load()`); `templates/index.php` lädt es vor
@@ -384,6 +393,13 @@ Doppelaufträge. Weil Mailtransport und Datenbank keine gemeinsame Transaktion
 besitzen, bleibt bei einem Prozessabbruch genau zwischen externem SMTP-Erfolg
 und lokaler Quittierung das allgemeine At-least-once-Risiko eines erneuten
 Transportversuchs bestehen.
+
+Alle `now`-Anker der Statusmail-Services (`StatusMailService::approveDraft`,
+`StatusMailDeliveryService::deliverOne`) liegen in UTC wie überall im Codebase.
+Die Speicherung und der Fälligkeitsvergleich erfolgen über
+`PARAM_DATETIME_IMMUTABLE` instant-basiert gegen die UTC-gespeicherten Werte;
+die Anzeige liest `scheduled_at` als UTC. Nur die Wanduhr von „Kommender
+Montag“ (09:00) ist als UTC-Zeit zu lesen.
 
 Die additive Migration 11 ergänzt an Vorlagenrevisionen und Entwürfen einen
 Formatsnapshot. Vorhandene Datensätze bleiben ausdrücklich `plain`; nur neu

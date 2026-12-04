@@ -19,7 +19,7 @@ final class StatusMailDeliveryService {
     ) {}
 
     public function deliverOne(): bool {
-        $now = new DateTimeImmutable('now', new DateTimeZone('Europe/Berlin'));
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
         $job = $this->store->claimDueMailJob($now);
         if ($job === null) return false;
         try {

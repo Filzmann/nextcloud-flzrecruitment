@@ -137,6 +137,12 @@ php tests/run.php
 node tests/run-js.mjs
 ```
 
+Das committable Browser-Bundle `js/shared` (flz_shared
+`@filzmann/shared-browser` 0.4.0, inkl. `api-client.js` und `tabs.js`) stellt
+den HTTP-Transport bereit: `js/modules/api.js` nutzt
+`shared.api.ApiClient`; `templates/index.php` und `templates/admin.php` laden
+`shared/api-client` vor `modules/api`.
+
 Ein ausschließlich synthetischer, wiederholbarer Demo-Datensatz kann in einer
 bewusst gewählten lokalen Demo- oder Abnahmeumgebung installiert werden:
 
