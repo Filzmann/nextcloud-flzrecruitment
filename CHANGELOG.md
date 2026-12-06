@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergaenzt; l10n-Kataloge synchronisiert.
 - `RecruitmentPermissionProvider` projiziert den Erstbegleitungszugriff nicht mehr pro
   Bereich, sondern als eine Regel mit Scope `released-first-guide-access:own-area` und
   reiner EB-Bedingung („im eigenen Bereich“ bleibt in der Detailspalte). Die

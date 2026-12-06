@@ -1,6 +1,8 @@
 OC.L10N.register(
     "flzrecruitment",
     {
+    "Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.\n\nBestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.":"Manages jobs, applications, interviews and the authorised contract preparation in Nextcloud.\n\nPart of the Filzmann Full Suite for Nextcloud (open source, AGPL). All data stays on your own Nextcloud server (self-hosted / on-prem): no US cloud, no third-country transfer, no DPA with US providers required. Open source under the AGPL — the source code and data sovereignty stay with you.",
+    "Bewerbungsmanagement – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.":"Recruitment management – GDPR-compliant, self-hosted on your own Nextcloud server.",
     "Für diese Recruitment-Datenklasse fehlt die Processing-Zuordnung." : "This Recruitment data category has no processing assignment.",
     "Die Recruitment-Verarbeitungsmetadaten sind unvollständig." : "The Recruitment processing metadata is incomplete.",
   "Ungültige Actor-UID.":"Invalid actor UID.",
@@ -645,7 +647,6 @@ OC.L10N.register(
     "Stellenwunsch" : "Job preference",
     "Steuerklasse" : "Tax class",
     "Straße" : "Street",
-    "Strukturierte Bewerbungs- und Interviewprozesse." : "Structured application and interview processes.",
     "Studentisch" : "Student",
     "Suchen" : "Search",
     "Tabelle" : "Table",
@@ -707,7 +708,6 @@ OC.L10N.register(
     "Vertretungen und Erstbegleitungen" : "Delegates and first guides",
     "Vertretungsfreigaben verwalten" : "Manage delegations",
     "Vertretungskraft hinzufügen" : "Add delegate",
-    "Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud." : "Manages jobs, applications, interviews and the authorised contract preparation in Nextcloud.",
     "Verwaltung" : "Administration",
     "Vollzeitstunden gemäß HTV" : "Full-time hours according to HTV",
     "Von" : "From",
