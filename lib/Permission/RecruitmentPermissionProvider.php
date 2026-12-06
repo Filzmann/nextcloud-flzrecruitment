@@ -94,21 +94,14 @@ final class RecruitmentPermissionProvider implements PermissionProvider {
             $ebGroup = $organization->roleGroupId('eb');
             if (in_array('eb', $settings['roleCapabilities'][RecruitmentPermissionPolicy::VIEW_FIRST_GUIDE_DOSSIER] ?? [], true)
                 && $ebGroup !== null) {
-                foreach ($organization->areaKeys() as $areaKey) {
-                    $areaGroup = $organization->areaGroupId($areaKey);
-                    if ($areaGroup === null) {
-                        continue;
-                    }
-                    $rules[] = $this->rule(
-                        RecruitmentPermissionPolicy::VIEW_FIRST_GUIDE_DOSSIER,
-                        'released-first-guide-access:area:' . $areaKey,
-                        PermissionCondition::all([
-                            PermissionCondition::group($ebGroup),
-                            PermissionCondition::group($areaGroup),
-                        ]),
-                        $this->t('Nur freigegebene oder eingestellte Bewerbung mit aktivem Erstbegleitungszugriff im eigenen Bereich'),
-                    );
-                }
+                // Nicht pro Bereich einzeln projizieren: der Bereich folgt zur Laufzeit
+                // aus der eigenen Bereichsmitgliedschaft des Akteurs.
+                $rules[] = $this->rule(
+                    RecruitmentPermissionPolicy::VIEW_FIRST_GUIDE_DOSSIER,
+                    'released-first-guide-access:own-area',
+                    PermissionCondition::group($ebGroup),
+                    $this->t('Nur freigegebene oder eingestellte Bewerbung mit aktivem Erstbegleitungszugriff im eigenen Bereich'),
+                );
             }
         }
 

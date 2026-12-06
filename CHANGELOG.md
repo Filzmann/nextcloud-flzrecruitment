@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `RecruitmentPermissionProvider` projiziert den Erstbegleitungszugriff nicht mehr pro
+  Bereich, sondern als eine Regel mit Scope `released-first-guide-access:own-area` und
+  reiner EB-Bedingung („im eigenen Bereich“ bleibt in der Detailspalte). Die
+  Berechtigungsmatrix zeigt dadurch 37 statt 39 Zeilen; das fachliche
+  Berechtigungsverhalten ist unverändert (TDD: Provider-Test red→green, Suiten grün).
 - Tab-Interaktion (B-tabs, letzter Tab-Consumer): Die dynamisch gerenderten
   Tablists in `js/main.js` (Haupt-Tablist `renderTabs()`, Einstellungs-Tablist
   in `renderSettings()`) werden von `shared.ui.Tabs` aus dem Browser-Bundle

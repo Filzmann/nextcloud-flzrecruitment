@@ -233,3 +233,20 @@ keine flächige Umstellung oder Übersetzungsimplementierung aus.
 
 App-ID, Namespace, Tabellenpräfix, Status-, Revisions- und API-Schlüssel sowie
 gespeicherte Freitexte bleiben bei der späteren Umsetzung sprachneutral.
+
+## Marktanalyse 2026-12-06 (Quelle: Parent docs/market-analysis/, siehe roadmap-empfehlungen.md, produkte/flzrecruitment.md, review-2026-12-06.md)
+
+### MKT-REC-01 – Zertifikats-PR #1552 mergen und Store-Release nach Freigabe durch Simon
+
+Zertifikats-PR #1552 mergen und den Store-Release nach Freigabe durch Simon durchführen. Begründung: Reifstes Repo und grüner Store-Kandidat mit On-Prem-ATS-Nische, P1 der Vermarktungsreihenfolge (Parent `docs/market-analysis/roadmap-empfehlungen.md` §1, `docs/market-analysis/produkte/flzrecruitment.md`).
+Status: offen. Gate: Freigabe Simon.
+
+### MKT-REC-02 – Produktentscheidung „bewusst ohne KI" dokumentieren und festhalten
+
+Die Produktentscheidung dokumentieren und festhalten: kein KI-Screening und keine KI-Bewertung — EU AI Act Anhang III Nr. 4 (Hochrisiko, Pflichten ab 2.12.2027) macht „bewusst ohne KI" zum Compliance-Argument. Begründung: KI-Features sind in der Marktanalyse ausdrücklich als „bewusst nicht positionieren" geführt (Parent `docs/market-analysis/roadmap-empfehlungen.md` §4, `docs/market-analysis/produkte/flzrecruitment.md`).
+Status: offen.
+
+### MKT-REC-03 – On-Prem-/DSGVO-Positionierung im ATS-Markt in Vertriebs-/Handbuchunterlagen (RR-01)
+
+Die On-Prem-/DSGVO-Positionierung im ATS-Markt (kein AVV mit US-Cloud) in den Vertriebs- und Handbuchunterlagen (RR-01) verankern. Begründung: Datenhoheit ohne AVV mit US-Cloud ist das zentrale Positionierungsargument gegenüber M365 und US-Cloud-ATS (Parent `docs/market-analysis/roadmap-empfehlungen.md` §4 und §5 H1, `docs/market-analysis/produkte/flzrecruitment.md`).
+Status: offen.
