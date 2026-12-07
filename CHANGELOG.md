@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Store-Readiness: Kandidat `nc35-rc20261207-01` aus HEAD `64fe543` gebaut (Gate exit 0, SHA-256 `7b88d6bc…02fb8`, signierfertig). Zertifikats-PR #1552: angeforderte Änderungen adressiert (AI-Offenlegung im PR-Template, DCO grün) — wartet auf Merge; danach crt holen + DDEV-Signierung + Store-Release (Delivery-Ereignis Simon). Details in `docs/store-readiness.md`.
 - info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergaenzt; l10n-Kataloge synchronisiert.
 - `RecruitmentPermissionProvider` projiziert den Erstbegleitungszugriff nicht mehr pro
   Bereich, sondern als eine Regel mit Scope `released-first-guide-access:own-area` und
