@@ -1684,6 +1684,23 @@ final class RecruitmentRepository implements RecruitmentStore, ApplicationStatus
         ], false);
     }
 
+    public function deleteCandidatePoolEntry(int $id): void {
+        $this->db->beginTransaction();
+        try {
+            foreach (['flz_recruitment_pool_consents', 'flz_recruitment_pool_matches'] as $table) {
+                $qb = $this->db->getQueryBuilder();
+                $qb->delete($table)->where($qb->expr()->eq('entry_id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+            }
+            $qb = $this->db->getQueryBuilder();
+            $affected = $qb->delete('flz_recruitment_pool_entries')->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+            if ($affected !== 1) throw new ConflictException('Der Pooleintrag wurde zwischenzeitlich geändert.');
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
     public function candidatePoolEntries(): array { return array_map([$this, 'mapCandidatePoolEntry'], $this->all('flz_recruitment_pool_entries', ['*'], ['expires_at' => 'ASC'])); }
     public function activeCandidatePoolEntries(): array {
         $qb = $this->db->getQueryBuilder(); $rows = $qb->select('*')->from('flz_recruitment_pool_entries')->where($qb->expr()->eq('status', $qb->createNamedParameter('active', IQueryBuilder::PARAM_STR)))->executeQuery()->fetchAllAssociative();

@@ -803,8 +803,10 @@ final class ApiController extends Controller {
     #[NoAdminRequired]
     public function saveCandidatePoolSettings(bool $enabled, string $noticeVersion, int $consentMonths, int $reminderDays, int $revision): JSONResponse {
         return $this->respond(function () use ($enabled, $noticeVersion, $consentMonths, $reminderDays, $revision): array {
-            $this->access->require(RecruitmentAccessService::MANAGE_CANDIDATE_POOL);
-            return $this->poolSettings()->save($enabled, $noticeVersion, $consentMonths, $reminderDays, $revision);
+            $this->access->requirePrivacyOfficer();
+            $saved = $this->poolSettings()->save($enabled, $noticeVersion, $consentMonths, $reminderDays, $revision);
+            $recalculated = $this->poolService()->recalculateActiveExpiries($this->poolStore(), $saved, new DateTimeImmutable('now'));
+            return $saved + ['recalculatedActiveExpiries' => $recalculated];
         });
     }
 

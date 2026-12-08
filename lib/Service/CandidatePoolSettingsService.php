@@ -18,7 +18,7 @@ final class CandidatePoolSettingsService {
             'enabled' => $this->config->getValueString(Application::APP_ID, 'candidate_pool_enabled', '0') === '1',
             'noticeVersion' => $this->config->getValueString(Application::APP_ID, 'candidate_pool_notice_version', ''),
             'consentMonths' => (int)$this->config->getValueString(Application::APP_ID, 'candidate_pool_consent_months', '12'),
-            'reminderDays' => (int)$this->config->getValueString(Application::APP_ID, 'candidate_pool_reminder_days', '30'),
+            'reminderDays' => (int)$this->config->getValueString(Application::APP_ID, 'candidate_pool_reminder_days', '14'),
             'revision' => (int)$this->config->getValueString(Application::APP_ID, 'candidate_pool_revision', '0'),
         ];
     }

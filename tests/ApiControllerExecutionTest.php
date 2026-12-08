@@ -50,6 +50,24 @@ namespace OCA\FlzRecruitment\AppInfo {
     final class Application { public const APP_ID = 'flzrecruitment'; }
 }
 
+namespace OCA\FlzRecruitment\Contract {
+    final class FakeCandidatePoolStore implements CandidatePoolStore {
+        public array $entries = [];
+        public function candidatePoolApplicationContext(int $applicationId): array { return ['application' => ['id' => $applicationId, 'status' => 'rejected', 'personId' => 1], 'job' => ['professionCategory' => 'assistance']]; }
+        public function candidatePoolEntryForApplication(int $applicationId): ?array { return null; }
+        public function createCandidatePoolEntry(array $entry): array { $entry['id'] = count($this->entries) + 1; return $this->entries[$entry['id']] = $entry; }
+        public function candidatePoolEntry(int $id): array { if (!isset($this->entries[$id])) throw new \OutOfBoundsException('not found'); return $this->entries[$id]; }
+        public function updateCandidatePoolEntry(int $id, string $fromStatus, array $changes): array { return $this->entries[$id] = array_replace($this->entries[$id], $changes); }
+        public function deleteCandidatePoolEntry(int $id): void { unset($this->entries[$id]); }
+        public function appendCandidatePoolConsent(array $event): void {}
+        public function candidatePoolEntries(): array { return array_values($this->entries); }
+        public function activeCandidatePoolEntries(): array { return array_values(array_filter($this->entries, static fn(array $e): bool => $e['status'] === 'active')); }
+        public function activeCandidatePoolJobs(): array { return []; }
+        public function candidatePoolMatch(int $entryId, int $jobId): ?array { return null; }
+        public function createCandidatePoolMatch(array $match): void {}
+    }
+}
+
 namespace OCA\FlzRecruitment\Service {
     final class RecruitmentPermissionPolicy {
         public const DELEGATABLE_CAPABILITIES = ['view', 'interview'];
@@ -81,6 +99,7 @@ namespace OCA\FlzRecruitment\Service {
         public bool $isAdmin = false;
         public bool $manageInbox = false;
         public bool $managePermissionMatrix = false;
+        public bool $privacyOfficer = false;
         public function require(string $capability, ?array $application = null): void {
             $this->required[] = $capability;
             $this->requiredApplications[] = [$capability, $application['id'] ?? null];
@@ -101,6 +120,10 @@ namespace OCA\FlzRecruitment\Service {
         public function requireManagePermissionMatrix(): void {
             $this->required[] = 'manage_permission_matrix';
             if (!$this->managePermissionMatrix) throw new \OCA\FlzRecruitment\Exception\AccessDeniedException('Keine Berechtigung.');
+        }
+        public function requirePrivacyOfficer(): void {
+            $this->required[] = 'privacy_officer';
+            if (!$this->privacyOfficer) throw new \OCA\FlzRecruitment\Exception\AccessDeniedException('Keine Berechtigung.');
         }
         public function capabilities(): array {
             return [
@@ -324,8 +347,8 @@ namespace {
         $jobResponsibilities,
         $logger,
         null,
-        null,
-        null,
+        new \OCA\FlzRecruitment\Contract\FakeCandidatePoolStore(),
+        new \OCA\FlzRecruitment\Service\CandidatePoolService(),
         $candidatePoolSettings,
         $resumeExtraction,
     );
@@ -736,15 +759,16 @@ namespace {
 
     $access->required = [];
     $response = $controller->saveCandidatePoolSettings(true, '2026-08', 12, 30, 0);
-    $assert($response->getStatus() === Http::STATUS_FORBIDDEN, 'A user without candidate-pool management can change its settings.');
+    $assert($response->getStatus() === Http::STATUS_FORBIDDEN, 'A user without the Datenschutzbeauftragte role can change pool settings.');
     $assert($candidatePoolSettings->calls === [], 'Denied candidate-pool settings reach persistence.');
-    $assert($access->required === [RecruitmentAccessService::MANAGE_CANDIDATE_POOL], 'Candidate-pool settings skip their dedicated capability gate.');
+    $assert($access->required === ['privacy_officer'], 'Candidate-pool settings skip the DPO-only gate.');
 
-    $access->allowed[] = RecruitmentAccessService::MANAGE_CANDIDATE_POOL;
+    $access->privacyOfficer = true;
     $access->required = [];
     $response = $controller->saveCandidatePoolSettings(true, '2026-08', 12, 30, 0);
-    $assert($response->getStatus() === Http::STATUS_OK, 'HR cannot save candidate-pool settings.');
+    $assert($response->getStatus() === Http::STATUS_OK, 'Datenschutzbeauftragte cannot save candidate-pool settings.');
     $assert($response->getData()['revision'] === 1, 'Candidate-pool settings lose their updated revision.');
+    $assert($response->getData()['recalculatedActiveExpiries'] === 0, 'Settings save must recalculate active expiries.');
     $assert($candidatePoolSettings->calls === [['save', [true, '2026-08', 12, 30, 0]]], 'Candidate-pool settings use the wrong arguments.');
 
     $useCases->calls = [];

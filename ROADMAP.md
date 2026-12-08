@@ -50,6 +50,14 @@ Status: **freigegeben 27.11.2026** (Parent `docs/change-report-2026-11-27.md`). 
   dürfen erst nach ausdrücklicher Bestätigung der Bewerberperson als
   bearbeitbare Vorlage übernommen werden; eine automatische Reaktivierung ist
   ausgeschlossen.
+- Stand 2026-12-08 (umgesetzt, TDD): Widerruf löscht Poolprofil, Unterlagen und
+  Einwilligungsnachweis vollständig; 10-Tage-Sperrfrist nach Ablauf ohne
+  Matching/Kontakt/Hinweise, danach vollständige Löschung durch den
+  Maintenance-Job; Erneuerung in der Sperrfrist reaktiviert; Friständerung wirkt
+  rückwirkend ab Einwilligungszeitpunkt; Reminder-Default 14 Tage; Settings-Pflege
+  nur durch „Datenschutzbeauftragte“. Offen: externer Self-Service (Erteilung/
+  Erneuerung/Widerruf), nicht-wertende Regelvorschläge mit manueller Bestätigung,
+  eigenständige Akten für neue Bewerbungen.
 
 ## Prozess und Arbeitsoberfläche
 

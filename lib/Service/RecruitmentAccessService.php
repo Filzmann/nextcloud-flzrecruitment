@@ -82,6 +82,11 @@ final class RecruitmentAccessService {
         if (!$this->policy()->canManagePermissionMatrix($this->actor())) throw new AccessDeniedException();
     }
 
+    /** Nur die Nextcloud-Gruppe „Datenschutzbeauftragte“ darf die Bewerberpool-Einstellungen pflegen (RECR-POOL-ACTIVATION). */
+    public function requirePrivacyOfficer(): void {
+        if (!$this->actor()['isPrivacyOfficer']) throw new AccessDeniedException();
+    }
+
     /** @return array<string, bool> */
     public function capabilities(): array {
         $actor = $this->actor();

@@ -19,8 +19,10 @@ final class CandidatePoolMaintenanceJob extends TimedJob {
     protected function run($argument): void {
         $settings = $this->settings->settings();
         if (!$settings['enabled']) return;
-        $this->pool->markRemindersDue($this->store, new DateTimeImmutable('now'), $settings['reminderDays']);
-        $this->pool->expireDue($this->store, new DateTimeImmutable('now'));
+        $this->pool->markRemindersDue($this->store, $now, $settings['reminderDays']);
+        $now = new DateTimeImmutable('now');
+        $this->pool->expireDue($this->store, $now);
+        $this->pool->deleteLockedExpiredEntries($this->store, $now);
         $this->matching->refresh($this->store);
     }
 }
