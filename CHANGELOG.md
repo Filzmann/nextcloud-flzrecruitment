@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Store-Readiness 2026-12-08: Zertifikats-PR #1552 gemerged (13:29:56Z), crt verifiziert; Kandidat `nc35-rc20261208-01` aus HEAD `83034f6` in DDEV signiert und sha512-verifiziert inkl. Negativtest — signiertes Archiv `dist/flzrecruitment-store-nc35-rc20261208-01-signed.tar.gz` (SHA-256 `b8bb496f…ae14`, 424 Dateien). Verbleibend: App-Registrierung + Store-Release (Simon). Details in `docs/store-readiness.md`.
 - Store-Readiness: Kandidat `nc35-rc20261207-01` aus HEAD `64fe543` gebaut (Gate exit 0, SHA-256 `7b88d6bc…02fb8`, signierfertig). Zertifikats-PR #1552: angeforderte Änderungen adressiert (AI-Offenlegung im PR-Template, DCO grün) — wartet auf Merge; danach crt holen + DDEV-Signierung + Store-Release (Delivery-Ereignis Simon). Details in `docs/store-readiness.md`.
 - info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergaenzt; l10n-Kataloge synchronisiert.
 - `RecruitmentPermissionProvider` projiziert den Erstbegleitungszugriff nicht mehr pro

@@ -239,7 +239,7 @@ gespeicherte Freitexte bleiben bei der späteren Umsetzung sprachneutral.
 ### MKT-REC-01 – Zertifikats-PR #1552 mergen und Store-Release nach Freigabe durch Simon
 
 Zertifikats-PR #1552 mergen und den Store-Release nach Freigabe durch Simon durchführen. Begründung: Reifstes Repo und grüner Store-Kandidat mit On-Prem-ATS-Nische, P1 der Vermarktungsreihenfolge (Parent `docs/market-analysis/roadmap-empfehlungen.md` §1, `docs/market-analysis/produkte/flzrecruitment.md`).
-Status: offen. Stand 07.12.2026: Store-Kandidat `nc35-rc20261207-01` aus HEAD `64fe543` gebaut (Gate exit 0, SHA-256 `7b88d6bc…02fb8`, signierfertig); PR #1552 nach CHANGES_REQUESTED adressiert (AI-Offenlegung im PR-Template, DCO grün) — wartet auf Re-Review/Merge. Danach: crt holen, DDEV-Signierung, Store-Release. Gate: Freigabe Simon.
+Status: offen. Stand 08.12.2026: PR #1552 gemerged (2026-12-08T13:29:56Z), crt verifiziert (SHA-256 `b487d31e…d715`); Kandidat `nc35-rc20261208-01` aus HEAD `83034f6` in DDEV signiert + verifiziert inkl. Negativtest (signiertes Archiv SHA-256 `b8bb496f…ae14`, 424 Dateien). Verbleibend: App-Registrierung + Store-Release (Freigabe Simon). Details: `docs/store-readiness.md`. Gate: Freigabe Simon.
 
 ### MKT-REC-02 – Produktentscheidung „bewusst ohne KI" dokumentieren und festhalten
 
