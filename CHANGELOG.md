@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Store-Release 0.11.0-rc.20 live (2026-12-08): Zertifikats-PR #1552 gemerged, App registriert (HTTP 201), signierter Kandidat `nc35-rc20261208-01` (SHA-256 `b8bb496f…ae14`) als v0.11.0-rc.20 auf GitHub + Store-POST HTTP 201; Store-Seite listet 0.11.0-rc.20. Ab jetzt Production (ADR 0005). MKT-REC-01 erledigt.
+
 - Store-Readiness 2026-12-08: Zertifikats-PR #1552 gemerged (13:29:56Z), crt verifiziert; Kandidat `nc35-rc20261208-01` aus HEAD `83034f6` in DDEV signiert und sha512-verifiziert inkl. Negativtest — signiertes Archiv `dist/flzrecruitment-store-nc35-rc20261208-01-signed.tar.gz` (SHA-256 `b8bb496f…ae14`, 424 Dateien). Verbleibend: App-Registrierung + Store-Release (Simon). Details in `docs/store-readiness.md`.
 - Store-Readiness: Kandidat `nc35-rc20261207-01` aus HEAD `64fe543` gebaut (Gate exit 0, SHA-256 `7b88d6bc…02fb8`, signierfertig). Zertifikats-PR #1552: angeforderte Änderungen adressiert (AI-Offenlegung im PR-Template, DCO grün) — wartet auf Merge; danach crt holen + DDEV-Signierung + Store-Release (Delivery-Ereignis Simon). Details in `docs/store-readiness.md`.
 - info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergaenzt; l10n-Kataloge synchronisiert.
