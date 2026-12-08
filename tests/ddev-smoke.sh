@@ -10,5 +10,6 @@ run_smoke() {
         "define('OC_CONSOLE', true); require '/var/www/html/html/custom_apps/flzrecruitment/tests/integration/${file}';")
 }
 
+run_smoke PoolDeletionSmoke.php
 run_smoke VerticalSliceSmoke.php
 run_smoke AuthenticatedPageSmoke.php
