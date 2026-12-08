@@ -17,6 +17,16 @@ geltende Architektur in `docs/architecture.md`.
   ungeklärten Zustand gesperrt bleiben, unabhängige app-lokale Rechte
   unverändert funktionieren.
 
+- Stand 2026-12-08 (DDEV nextcloud-dev, NC 35.0.3.2): `tests/organization-lifecycle-ddev-smoke.sh`
+  bestanden — Phase A aktiv: `areas=3, organizationRoles=20`; Phase B deaktiviert:
+  fail-closed `areas=0, organizationRoles=0`, App-Seite HTTP 200 (Standalone-Zustand
+  gültig); Phase C re-aktiviert: Recovery `areas=3, organizationRoles=20`.
+  Evidence: `/tmp/flzrec-org-lifecycle-20261208-212440/lifecycle.log`.
+  Hinweis: NC cacht `appconfig` pro Prozess (`cache_app_config`/APCu) — nach
+  `occ app:enable/disable` spiegelt der Web-Request den Zustand erst nach Cache-TTL;
+  der Smoke pollt daher bis 120 s. `app:remove` wird im geteilten DDEV vermieden
+  (löscht Bind-Mounts) — „fehlend/entfernt“ bleibt als isolierter Instanzlauf offen.
+
 ### RECR-POOL-ACTIVATION – Bewerberpool produktiv aktivieren
 
 Status: **freigegeben 27.11.2026** (Parent `docs/change-report-2026-11-27.md`). Bestätigte Eckwerte: Default-Löschfrist 12 Monate (konfigurierbar, Pflege nur durch Gruppe „Datenschutzbeauftragte“), externer Self-Service beschränkt auf Erteilung/Erneuerung/Widerruf der eigenen versionierten Einwilligung, keine Bearbeitung fremder Daten, nicht-wertende Regelvorschläge nur auf Berufsgruppe/Stundenkorridor/Region mit manueller Bestätigung.
