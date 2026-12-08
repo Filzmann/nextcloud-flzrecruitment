@@ -28,3 +28,11 @@ Stand: 2026-12-07, Version 0.11.0-rc.20, Branch `fix/browser-smoke-navigate-to`.
 - Signierung in DDEV (NC 35.0.3.2) mit `occ integrity:sign-app` (key+crt): signiertes Archiv `dist/flzrecruitment-store-nc35-rc20261208-01-signed.tar.gz`, SHA-256 `b8bb496f2b93f4c41d471ca9f0420839af007738731c8223117155fa7f8fae14`, 424 Dateien, Evidence `dist/flzrecruitment-store-nc35-rc20261208-01-signed.tar.gz.evidence.json`, signiert 2026-12-08T13:51:47Z (reproduzierbar, SOURCE_DATE_EPOCH=1796663412 = Commit-Epoche).
 - Verifikation: alle 377 Hashes aus `appinfo/signature.json` sha512-match (mismatches=0); Negativtest (Tamper an `appinfo/info.xml`) erkannt (mismatches=1), nach Restore wieder 0. Log: `/home/filzmann/br-compat-gate/work/sign-20261208.log`.
 - Verbleibend (manuell, Simon): App-Registrierung auf apps.nextcloud.com (crt + ID-Signatur aus key), Release-Version setzen, Store-Upload (`POST /api/v1/apps/releases`), Store-Seite + GitHub-Release prüfen. Ab erstem Store-Release: ADR 0005 (Production).
+
+## Stand 2026-12-08 (Registrierung + Store-Release 0.11.0-rc.20 — LIVE)
+
+- Registrierung `POST /api/v1/apps` (`id` + `certificate` PEM + `signature` = ID-Signatur aus `flzrecruitment.key`): **HTTP 201** am 2026-12-08.
+- Release-POST `POST /api/v1/apps/releases`: **HTTP 201** am 2026-12-08.
+- Download: `https://github.com/Filzmann/nextcloud-flzrecruitment/releases/download/v0.11.0-rc.20/flzrecruitment-store-nc35-rc20261208-01-signed.tar.gz`, SHA-256 `b8bb496f2b93f4c41d471ca9f0420839af007738731c8223117155fa7f8fae14`.
+- Store-Seite `https://apps.nextcloud.com/apps/flzrecruitment` listet **0.11.0-rc.20** (geprüft 2026-12-08).
+- Ab diesem Release: ADR 0005 Production.
