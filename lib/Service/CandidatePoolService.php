@@ -95,7 +95,7 @@ final class CandidatePoolService {
         $count = 0;
         foreach ($store->candidatePoolEntries() as $entry) {
             if ((string)$entry['status'] !== 'expired' || ($entry['expiresAt'] ?? null) === null) continue;
-            $lockEnd = new DateTimeImmutable((string)$entry['expiresAt'])->modify('+' . self::LOCK_DAYS . ' days');
+            $lockEnd = (new DateTimeImmutable((string)$entry['expiresAt']))->modify('+' . self::LOCK_DAYS . ' days');
             if ($lockEnd > $now) continue;
             $store->deleteCandidatePoolEntry((int)$entry['id']);
             $count++;
