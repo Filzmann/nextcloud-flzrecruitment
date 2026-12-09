@@ -16,6 +16,27 @@ Berechtigungen, Controller und Browseroberfläche. `RecruitmentRepository`
 bindet alle QueryBuilder-Werte. Controller übersetzen HTTP-Anfragen und
 Fehler, entscheiden aber keine Fachregeln.
 
+Der HTTP-Transport des Browsers liegt zentral im flz_shared-Browser-Bundle:
+`js/modules/api.js` baut einen `shared.api.ApiClient`
+(`window.OCA.FlzRecruitment.Shared.api`, `appId: 'flzrecruitment'`) mit der
+Request-Token-Kette `_nc_auth_requestToken` → head-dataset →
+`OC.requestToken` und sendet `X-Requested-With: XMLHttpRequest` bei non-GET.
+`templates/index.php` und `templates/admin.php` laden `shared/api-client` vor
+`modules/api`; das Bundle (`js/shared`, Lock 0.4.0 inkl. `tabs.js`) ist
+committable.
+
+Die Tab-Interaktion der dynamisch gerenderten Tablists liegt ebenfalls im
+Bundle: `js/main.js` instanziiert je Tablist (Haupt-Tablist
+`#flzrecruitment-tabs`, Einstellungs-Tablist `.flzrecruitment-settings-nav`)
+eine `shared.ui.Tabs`-Instanz (`window.OCA.FlzRecruitment.Shared.ui.Tabs`,
+`js/shared/tabs.js`) und ruft nach jedem Neu-Render der Tablist `refresh()`,
+damit die neuen Tab-Elemente gebunden werden. `onChange` mappt die Tab-IDs
+zurück auf `showTab(id)` bzw. `showSettingsSection(id, true)`; Klick,
+ArrowLeft/ArrowRight/Home/End, aria-selected/tabindex-Roving und die
+Panel-Umschaltung über `aria-controls` kommen aus dem Bundle, lokale
+Tab-Handler gibt es in `js/main.js` nicht mehr. `templates/index.php` lädt
+`shared/tabs` vor `main`.
+
 Der Browserarbeitsplatz verwendet für Tabelle und Karten dieselbe bereits
 serverseitig berechtigte Bootstrap-Menge. Das reine Workbench-Modul filtert
 und gruppiert diese Daten, erteilt aber keine Rechte. Anlageformulare werden
@@ -49,6 +70,23 @@ Berechtigungen werden unter einem gemeinsamen Haupttab `Einstellungen`
 gebündelt. Die dortige Unter-Navigation wird ausschließlich aus den bereits
 serverseitig gelieferten Capabilities abgeleitet; sie ist keine zusätzliche
 Berechtigungsquelle und verändert die Prüfungen der Endpunkte nicht.
+
+## Suite-Navigation
+
+`lib/Listener/StandaloneNavigationListener.php` ist eine dünne Subklasse des
+Kategorie-A-Moduls `SuiteNavigation` aus dem app-lokalen Vendor-Bundle
+`flz_shared` 0.5.0 (`OCA\FlzRecruitment\Vendor\Filzmann\Shared\SuiteNavigation`).
+Ohne aktive OrgSuite registriert die App ihren eigenen Hauptnavigationseintrag
+(id/app `flzrecruitment`, Order 84, Name „Recruitment“, Route
+`flzrecruitment.page.index`); bei aktiver OrgSuite entscheidet der öffentliche
+`SuiteMenuCapability`-Vertrag (verbindliche Fallback-Regel Simon 2026-12-01:
+eigener Eintrag auch bei `menu_enabled === false` oder wenn die eigene App-ID
+in `menu_apps.flz` fehlt). Gelesen wird die Capability ausschließlich über den
+Vendor-`SuiteMenuReader` von der öffentlichen OCP-Capabilities-API
+(`OCP\Capabilities\ICapabilitiesManager`); private Nextcloud-APIs
+(`\OC\CapabilitiesManager`, `Server::get`) werden nicht verwendet. Die korrekte
+NC-Schnittstelle ist `OCP\INavigationManager` (`TYPE_APPS === 'link'`).
+Navigation erteilt keine Rechte.
 
 ## Zustände und Nebenläufigkeit
 
@@ -297,7 +335,15 @@ Kategorie-A-Paket `flz_shared/packages/pdfjs` (ADR 0001); die app-lokale Kopie
 im CycloneDX-Inventar gepinnt. Der Parent-Scanner erzwingt pro PURL
 identische Baumhashes über alle Apps hinweg. Es gibt keine Laufzeitabfrage
 an ein CDN und keine Abhängigkeit von internen Assets der Nextcloud-
-PDF-Viewer-App. Canvas und Textschicht erlauben Textauswahl; eine eigene
+PDF-Viewer-App. Das dynamische `import` von `pdf.min.mjs` samt globaler
+`GlobalWorkerOptions`-Konfiguration (Worker-, Font- und CMap-URLs) liegt im
+zentralen Kategorie-A-Browser-Modul `pdfjs-loader` aus `flz_shared`
+(`packages/browser/src/pdfjs-loader.js`, Browser-Bundle 0.4.0), gebündelt als
+`js/shared/pdfjs-loader.js` und exponiert als
+`window.OCA.FlzRecruitment.Shared.pdfjs`
+(`assetUrl()`/`load()`); `templates/index.php` lädt es vor
+`modules/pdf-lightbox`. Die Lightbox- und Markierungslogik bleibt app-lokal.
+Canvas und Textschicht erlauben Textauswahl; eine eigene
 Overlay-Schicht erfasst grafische Bereiche. Eine manuelle Seiten- und
 Quelltexteingabe bleibt als tastaturbedienbarer Alternativweg verfügbar.
 
@@ -359,6 +405,13 @@ Doppelaufträge. Weil Mailtransport und Datenbank keine gemeinsame Transaktion
 besitzen, bleibt bei einem Prozessabbruch genau zwischen externem SMTP-Erfolg
 und lokaler Quittierung das allgemeine At-least-once-Risiko eines erneuten
 Transportversuchs bestehen.
+
+Alle `now`-Anker der Statusmail-Services (`StatusMailService::approveDraft`,
+`StatusMailDeliveryService::deliverOne`) liegen in UTC wie überall im Codebase.
+Die Speicherung und der Fälligkeitsvergleich erfolgen über
+`PARAM_DATETIME_IMMUTABLE` instant-basiert gegen die UTC-gespeicherten Werte;
+die Anzeige liest `scheduled_at` als UTC. Nur die Wanduhr von „Kommender
+Montag“ (09:00) ist als UTC-Zeit zu lesen.
 
 Die additive Migration 11 ergänzt an Vorlagenrevisionen und Entwürfen einen
 Formatsnapshot. Vorhandene Datensätze bleiben ausdrücklich `plain`; nur neu

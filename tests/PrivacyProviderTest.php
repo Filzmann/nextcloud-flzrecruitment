@@ -36,7 +36,7 @@ namespace OCA\FlzRecruitment\Repository {
             ];
         }
     }
-    class TemporaryAdminAccessRepository { public array $items=[]; public function historyForUid(string $uid,int $limit):array{return array_slice(array_values(array_filter($this->items,static fn(array $item):bool=>in_array($uid,[$item['targetUid'],$item['grantedBy'],$item['revokedBy']],true))),0,$limit);} }
+    class TemporaryAdminAccessRepository implements \OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface { public array $items=[]; public function historyForUid(string $uid,int $limit):array{return array_slice(array_values(array_filter($this->items,static fn(array $item):bool=>in_array($uid,[$item['targetUid'],$item['grantedBy'],$item['revokedBy']],true))),0,$limit);} public function replaceActive(string $targetUid,string $grantedBy,\DateTimeImmutable $startsAt,\DateTimeImmutable $endsAt):array{return [];} public function revokeActive(string $targetUid,string $revokedBy,\DateTimeImmutable $revokedAt):bool{return false;} public function activeFor(string $targetUid,\DateTimeImmutable $at):?array{return null;} public function history():array{return $this->items;} }
 }
 namespace {
     use OCA\FlzDataProtection\PublicApi\V1\DataSubjectRef; use OCA\FlzDataProtection\PublicApi\V1\PersonalDataRequest; use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;

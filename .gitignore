@@ -8,7 +8,9 @@ Thumbs.db
 *.tmp
 *.orig
 *.rej
-/vendor/
+/vendor/*
+!/vendor/flz-shared/
+!/vendor/flz-shared/**
 node_modules/
 coverage/
 .phpunit.cache/

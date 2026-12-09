@@ -2,6 +2,90 @@
 
 ## Unreleased
 
+- RECR-POOL-ACTIVATION (Teilumsetzung 2026-12-08, TDD): Widerruf löscht Pooleintrag, Matches und personenbezogenen Einwilligungsnachweis vollständig (`CandidatePoolStore::deleteCandidatePoolEntry`, transaktional in `RecruitmentRepository`); nach Ablauf gilt eine 10-tägige Erneuerungs-Sperrfrist ohne Matching/Kontakt (`CandidatePoolService::LOCK_DAYS`, `deleteLockedExpiredEntries` im Maintenance-Job), Erneuerung während der Sperrfrist reaktiviert; Friständerung rechnet `expiresAt` aktiver Einträge ab dem ursprünglichen Einwilligungszeitpunkt neu (`recalculateActiveExpiries`, wird beim Settings-Save ausgeführt); Reminder-Default 14 Tage; Settings-Pflege nur noch durch Gruppe „Datenschutzbeauftragte“ (`requirePrivacyOfficer`). Tests: `CandidatePoolServiceTest` (7 Fälle inkl. Deny/Nicht-in-Sperrfrist/Doppel-Widerruf), `CandidatePoolSettingsServiceTest`, `ApiControllerExecutionTest` (DPO-Gate 403/200) — volle PHP-Suite grün.
+
+- Store-Release 0.11.0-rc.20 live (2026-12-08): Zertifikats-PR #1552 gemerged, App registriert (HTTP 201), signierter Kandidat `nc35-rc20261208-01` (SHA-256 `b8bb496f…ae14`) als v0.11.0-rc.20 auf GitHub + Store-POST HTTP 201; Store-Seite listet 0.11.0-rc.20. Ab jetzt Production (ADR 0005). MKT-REC-01 erledigt.
+
+- Store-Readiness 2026-12-08: Zertifikats-PR #1552 gemerged (13:29:56Z), crt verifiziert; Kandidat `nc35-rc20261208-01` aus HEAD `83034f6` in DDEV signiert und sha512-verifiziert inkl. Negativtest — signiertes Archiv `dist/flzrecruitment-store-nc35-rc20261208-01-signed.tar.gz` (SHA-256 `b8bb496f…ae14`, 424 Dateien). Verbleibend: App-Registrierung + Store-Release (Simon). Details in `docs/store-readiness.md`.
+- Store-Readiness: Kandidat `nc35-rc20261207-01` aus HEAD `64fe543` gebaut (Gate exit 0, SHA-256 `7b88d6bc…02fb8`, signierfertig). Zertifikats-PR #1552: angeforderte Änderungen adressiert (AI-Offenlegung im PR-Template, DCO grün) — wartet auf Merge; danach crt holen + DDEV-Signierung + Store-Release (Delivery-Ereignis Simon). Details in `docs/store-readiness.md`.
+- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergaenzt; l10n-Kataloge synchronisiert.
+- `RecruitmentPermissionProvider` projiziert den Erstbegleitungszugriff nicht mehr pro
+  Bereich, sondern als eine Regel mit Scope `released-first-guide-access:own-area` und
+  reiner EB-Bedingung („im eigenen Bereich“ bleibt in der Detailspalte). Die
+  Berechtigungsmatrix zeigt dadurch 37 statt 39 Zeilen; das fachliche
+  Berechtigungsverhalten ist unverändert (TDD: Provider-Test red→green, Suiten grün).
+- Tab-Interaktion (B-tabs, letzter Tab-Consumer): Die dynamisch gerenderten
+  Tablists in `js/main.js` (Haupt-Tablist `renderTabs()`, Einstellungs-Tablist
+  in `renderSettings()`) werden von `shared.ui.Tabs` aus dem Browser-Bundle
+  0.4.0 getrieben (`window.OCA.FlzRecruitment.Shared.ui.Tabs`); das Bundle wird
+  nicht neu gebaut. `templates/index.php` lädt `shared/tabs` vor `main`.
+  Nach jedem Neu-Render einer Tablist wird `refresh()` gerufen, damit die neuen
+  Tab-Elemente gebunden werden; die lokalen Klick-/Keydown-Handler der Tabs
+  entfielen. `onChange` mappt die Tab-IDs zurück auf `showTab(id)` bzw.
+  `showSettingsSection(id, true)`. Sichtbares Verhalten identisch
+  (activeTab-Initialwahl, aria-selected, tabindex-Roving, Panel-Umschaltung,
+  showTab bei Klick/Tastatur, Fokus bei Tastatur); Home/End in der
+  Haupt-Tablist waren bisher nicht belegt und sind neu ein reines
+  Accessibility-Upgrade ohne sichtbare Änderung. Tests:
+  `tests/tabs-ui.test.mjs` (neu: Bindung, Initialwahl, Klick, Pfeiltasten,
+  Home/End, Wrap, Fokus, refresh nach Re-Render), `tests/shared-bundle-runtime.test.mjs`
+  (Tabs-Verhalten inkl. refresh(), Bundle-Vertrag bleibt 0.4.0),
+  `UiContractTest` (Include-Reihenfolge `shared/tabs` vor `main`,
+  `shared.ui.Tabs` + `refresh()` statt lokaler Arrow-Handler).
+- Browser-Bundle `js/shared` auf flz_shared `@filzmann/shared-browser` 0.4.0
+  neu gebaut (Lock 0.4.0, jetzt inkl. `tabs.js` mit `shared.ui.Tabs`);
+  Vertragstests auf Version/Dateiliste angepasst
+  (`PdfJsAssetContractTest`, `tests/shared-bundle-runtime.test.mjs`).
+- API-Transport (B-api): `js/modules/api.js` nutzt statt eigenem fetch-Transport
+  den gebündelten `shared.api.ApiClient`
+  (`window.OCA.FlzRecruitment.Shared.api.ApiClient`, `appId: 'flzrecruitment'`,
+  `requestToken` aus der bisherigen `_nc_auth_requestToken`/head-dataset/
+  `OC.requestToken`-Kette, `errorMessage` mit bisherigem
+  `message||translate`-Fallback, `error.status` am Fehler). `X-Requested-With:
+  XMLHttpRequest` wird bei non-GET über `options.headers` ergänzt;
+  Endpoint-Methoden `root.RecruitmentApi.*` inkl. `clientKey`/`jobKey` in den
+  Bodies sind unverändert. `templates/index.php` und `templates/admin.php`
+  laden `shared/api-client` vor `modules/api`. Header-Änderung: `requesttoken`
+  und `Content-Type: application/json` werden nun auch bei GET gesendet;
+  `Accept`/`credentials` entfallen (fetch-Default `same-origin`). Fehlender
+  Token wird nicht mehr lokal abgelehnt, sondern serverseitig per CSRF (412)
+  abgewiesen. `tests/api-csrf.test.mjs` auf den echten Bundle-ApiClient
+  umgestellt, `AppIdentityContractTest` prüft Include-Reihenfolge.
+- Zeitzonen-Konvention (B-tz): `StatusMailService::approveDraft()` und
+  `StatusMailDeliveryService::deliverOne()` verankern `now` jetzt in UTC statt
+  Europe/Berlin (Codebase-Konvention). Konsum geprüft: Alle DB-Vergleiche und
+  -Speicher laufen über `PARAM_DATETIME_IMMUTABLE` (instant-basiert, von der
+  Anker-Zeitzone unabhängig), die Anzeige liest `scheduled_at` als UTC; nur die
+  Wanduhr von „Kommender Montag“ (09:00) verschiebt sich von Europe/Berlin auf
+  UTC. `StatusMailWorkflowTest` und `tests/integration/StatusMailSmoke.php`
+  auf UTC-Anker umgestellt; `docs/manual-acceptance.md` (K4) angepasst.
+- CSS (B-css): Tote Fremdprefix-Kopien der Admin-Grant-Warnung
+  (`.flz-room-admin-grant-warning`, `.bq-admin-grant-warning`,
+  `.data-protection-admin-grant-warning` inkl. `summary`-/`__details`-Varianten)
+  aus `css/style.css` entfernt; das Styling kommt aus den injizierten
+  `.flz-shared-warn-trigger`-Styles in `shared/overlay.js`, das Template nutzt
+  bereits `class="flz-shared-warn-trigger"`. Sichtbares Verhalten unverändert.
+
+- Zentraler pdfjs-Loader (Kategorie A): Der app-lokale pdfjs-Loader in
+  `js/modules/pdf-lightbox.js` (dynamisches `import` von
+  `js/vendor/pdfjs/pdf.min.mjs` + `GlobalWorkerOptions`) ist durch das Modul
+  `pdfjs-loader` aus dem flz_shared-Browser-Bundle ersetzt
+  (`window.OCA.FlzRecruitment.Shared.pdfjs` mit `assetUrl()`/`load()`).
+  Browser-Bundle `js/shared` neu gebaut (Lock `@filzmann/shared-browser`
+  0.3.0, jetzt inkl. `pdfjs-loader.js`); `templates/index.php` lädt
+  `shared/pdfjs-loader` vor `modules/pdf-lightbox`. `getDocument` erhält nur
+  noch `url`/`wasmUrl`/`withCredentials`, da Worker-, Font- und CMap-URLs
+  global vom Loader gesetzt werden; das js/vendor/pdfjs-Asset bleibt gepinnt
+  und wird unverändert vom Loader geladen. Lightbox-/Markierungslogik bleibt
+  app-lokal; sichtbares Verhalten (URLs, Fehlermeldungen) identisch. Tests:
+  `tests/shared-pdfjs-loader.test.mjs` neu,
+  `tests/pdf-lightbox.test.mjs`/`tests/shared-bundle-runtime.test.mjs` auf den
+  echten Bundle-Loader umgestellt (`run-js.mjs` mit `--experimental-vm-modules`),
+  `UiContractTest`/`PdfJsAssetContractTest` mit Loader-Vertrag;
+  `php tests/run.php` und `node tests/run-js.mjs` grün.
+
+- Migration auf das zentrale Kategorie-A-Modul `SuiteNavigation` aus `flz_shared` 0.5.0 (orgsuite-SuiteMenuCapability-Consumer-Regel Simon 2026-12-01): Vendor-Bundle `vendor/flz-shared` neu gebaut (Lock-Version 0.5.0, inkl. `SuiteNavigation/StandaloneNavigationListener` und `SuiteMenuReader` mit korrekter NC-Schnittstelle `OCP\INavigationManager`, `TYPE_APPS === 'link'`). `lib/Listener/StandaloneNavigationListener.php` ist jetzt eine dünne Subklasse des Vendor-Listeners (app-lokal nur App-ID `flzrecruitment`, Suite `flz` und der exakte Navigationseintrag: id/app `flzrecruitment`, Order 84, Name „Recruitment“, Route `flzrecruitment.page.index`); die DI-Registrierung in `Application.php` übergibt die Parameter inkl. `OCP\Capabilities\ICapabilitiesManager` für den Vendor-`SuiteMenuReader`. Ein app-lokaler `SuiteMenuGateway` existierte nicht. Tests auf die Vendor-Klassen umgebogen (`tests/StandaloneNavigationListenerTest.php` mit allen Szenarien inkl. `menu_apps.flz`-Fallback, Strukturtest `tests/Ui/StandaloneNavigationListenerCapabilityTest.php`); `php tests/run.php` und `node tests/run-js.mjs` grün.
+
 - Die interne Selbstauskunft leitet Retention und Zugriffskategorien je
   Datenklasse aus dem kanonischen Processing-Katalog ab. Sie unterscheidet
   beschlossene Fristen von ausstehender Ausführung und behauptet keinen

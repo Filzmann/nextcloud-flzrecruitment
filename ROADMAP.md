@@ -17,6 +17,16 @@ geltende Architektur in `docs/architecture.md`.
   ungeklärten Zustand gesperrt bleiben, unabhängige app-lokale Rechte
   unverändert funktionieren.
 
+- Stand 2026-12-08 (DDEV nextcloud-dev, NC 35.0.3.2): `tests/organization-lifecycle-ddev-smoke.sh`
+  bestanden — Phase A aktiv: `areas=3, organizationRoles=20`; Phase B deaktiviert:
+  fail-closed `areas=0, organizationRoles=0`, App-Seite HTTP 200 (Standalone-Zustand
+  gültig); Phase C re-aktiviert: Recovery `areas=3, organizationRoles=20`.
+  Evidence: `/tmp/flzrec-org-lifecycle-20261208-212440/lifecycle.log`.
+  Hinweis: NC cacht `appconfig` pro Prozess (`cache_app_config`/APCu) — nach
+  `occ app:enable/disable` spiegelt der Web-Request den Zustand erst nach Cache-TTL;
+  der Smoke pollt daher bis 120 s. `app:remove` wird im geteilten DDEV vermieden
+  (löscht Bind-Mounts) — „fehlend/entfernt“ bleibt als isolierter Instanzlauf offen.
+
 ### RECR-POOL-ACTIVATION – Bewerberpool produktiv aktivieren
 
 Status: **freigegeben 27.11.2026** (Parent `docs/change-report-2026-11-27.md`). Bestätigte Eckwerte: Default-Löschfrist 12 Monate (konfigurierbar, Pflege nur durch Gruppe „Datenschutzbeauftragte“), externer Self-Service beschränkt auf Erteilung/Erneuerung/Widerruf der eigenen versionierten Einwilligung, keine Bearbeitung fremder Daten, nicht-wertende Regelvorschläge nur auf Berufsgruppe/Stundenkorridor/Region mit manueller Bestätigung.
@@ -40,6 +50,14 @@ Status: **freigegeben 27.11.2026** (Parent `docs/change-report-2026-11-27.md`). 
   dürfen erst nach ausdrücklicher Bestätigung der Bewerberperson als
   bearbeitbare Vorlage übernommen werden; eine automatische Reaktivierung ist
   ausgeschlossen.
+- Stand 2026-12-08 (umgesetzt, TDD): Widerruf löscht Poolprofil, Unterlagen und
+  Einwilligungsnachweis vollständig; 10-Tage-Sperrfrist nach Ablauf ohne
+  Matching/Kontakt/Hinweise, danach vollständige Löschung durch den
+  Maintenance-Job; Erneuerung in der Sperrfrist reaktiviert; Friständerung wirkt
+  rückwirkend ab Einwilligungszeitpunkt; Reminder-Default 14 Tage; Settings-Pflege
+  nur durch „Datenschutzbeauftragte“. Offen: externer Self-Service (Erteilung/
+  Erneuerung/Widerruf), nicht-wertende Regelvorschläge mit manueller Bestätigung,
+  eigenständige Akten für neue Bewerbungen.
 
 ## Prozess und Arbeitsoberfläche
 
@@ -233,3 +251,15 @@ keine flächige Umstellung oder Übersetzungsimplementierung aus.
 
 App-ID, Namespace, Tabellenpräfix, Status-, Revisions- und API-Schlüssel sowie
 gespeicherte Freitexte bleiben bei der späteren Umsetzung sprachneutral.
+
+## Marktanalyse 2026-12-06 (Quelle: Parent docs/market-analysis/, siehe roadmap-empfehlungen.md, produkte/flzrecruitment.md, review-2026-12-06.md)
+
+### MKT-REC-02 – Produktentscheidung „bewusst ohne KI" dokumentieren und festhalten
+
+Die Produktentscheidung dokumentieren und festhalten: kein KI-Screening und keine KI-Bewertung — EU AI Act Anhang III Nr. 4 (Hochrisiko, Pflichten ab 2.12.2027) macht „bewusst ohne KI" zum Compliance-Argument. Begründung: KI-Features sind in der Marktanalyse ausdrücklich als „bewusst nicht positionieren" geführt (Parent `docs/market-analysis/roadmap-empfehlungen.md` §4, `docs/market-analysis/produkte/flzrecruitment.md`).
+Status: dokumentiert und festgehalten 2026-12-06 in `docs/product-process.md` („Produktentscheidung bewusst ohne KI") und `docs/manual/HANDBUCH.md`.
+
+### MKT-REC-03 – On-Prem-/DSGVO-Positionierung im ATS-Markt in Vertriebs-/Handbuchunterlagen (RR-01)
+
+Die On-Prem-/DSGVO-Positionierung im ATS-Markt (kein AVV mit US-Cloud) in den Vertriebs- und Handbuchunterlagen (RR-01) verankern. Begründung: Datenhoheit ohne AVV mit US-Cloud ist das zentrale Positionierungsargument gegenüber M365 und US-Cloud-ATS (Parent `docs/market-analysis/roadmap-empfehlungen.md` §4 und §5 H1, `docs/market-analysis/produkte/flzrecruitment.md`).
+Status: in `docs/manual/HANDBUCH.md` verankert 2026-12-06 (Einleitung: On-Prem-ATS, DSGVO, kein AVV mit US-Cloud, bewusst ohne KI). Verbleibend: weitere Vertriebsunterlagen außerhalb des App-Repos. Gate: Freigabe Simon.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use OCP\Util;
 
+Util::addScript('flzrecruitment', 'shared/api-client');
 Util::addScript('flzrecruitment', 'modules/api');
 Util::addScript('flzrecruitment', 'admin');
 Util::addStyle('flzrecruitment', 'style');

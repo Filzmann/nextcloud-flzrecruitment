@@ -17,6 +17,8 @@ interface CandidatePoolStore {
     public function updateCandidatePoolEntry(int $id, string $fromStatus, array $changes): array;
     /** @param array<string,mixed> $event */
     public function appendCandidatePoolConsent(array $event): void;
+    /** Löscht Pooleintrag, Matches und Einwilligungsnachweise vollständig (Widerruf/Endlöschung). */
+    public function deleteCandidatePoolEntry(int $id): void;
     /** @return list<array<string,mixed>> */
     public function candidatePoolEntries(): array;
     /** @return list<array<string,mixed>> */

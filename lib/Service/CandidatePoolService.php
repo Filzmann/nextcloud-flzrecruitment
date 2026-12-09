@@ -50,26 +50,30 @@ final class CandidatePoolService {
     public function grant(CandidatePoolStore $store, int $entryId, string $evidenceType, string $evidenceReference, string $noticeVersion, array $areaKeys, string $actorUid, DateTimeImmutable $now, array $settings): array {
         $this->requireEnabled($settings);
         $entry = $store->candidatePoolEntry($entryId);
-        if ((string)$entry['status'] !== 'requested') throw new ValidationException('Die Einwilligung kann nur für eine angefragte Rückstellung erfasst werden.');
+        $from = (string)$entry['status'];
+        if (!in_array($from, ['requested', 'expired'], true)) throw new ValidationException('Die Einwilligung kann nur für eine angefragte oder in der Erneuerungsfrist befindliche Rückstellung erfasst werden.');
         if (!in_array($evidenceType, ['email_reply', 'signed_form', 'self_service'], true) || trim($evidenceReference) === '') throw new ValidationException('Art und Referenz des Einwilligungsnachweises sind erforderlich.');
         if ($noticeVersion !== (string)$settings['noticeVersion'] || $noticeVersion !== (string)$entry['consentNoticeVersion']) throw new ValidationException('Die Einwilligung bezieht sich nicht auf den aktuellen Datenschutzhinweis.');
         $areaKeys = array_values(array_unique(array_filter(array_map('trim', $areaKeys), static fn(string $v): bool => $v !== '')));
         $expiresAt = $now->modify('+' . (int)$settings['consentMonths'] . ' months');
-        $updated = $store->updateCandidatePoolEntry($entryId, 'requested', [
+        $updated = $store->updateCandidatePoolEntry($entryId, $from, [
             'status' => 'active', 'areaKeys' => $areaKeys, 'consentedAt' => $now->format('Y-m-d H:i:s'),
-            'expiresAt' => $expiresAt->format('Y-m-d H:i:s'), 'actorUid' => trim($actorUid),
+            'expiresAt' => $expiresAt->format('Y-m-d H:i:s'), 'reminderSentAt' => null, 'actorUid' => trim($actorUid),
         ]);
         $this->event($store, $entryId, 'granted', $noticeVersion, $evidenceType, trim($evidenceReference), $actorUid, $now, $expiresAt);
         return $updated;
     }
 
-    /** @return array<string,mixed> */
+    /** @return array<string,mixed> Widerruf löscht Pooleintrag, Matches und personenbezogenen Einwilligungsnachweis vollständig. */
     public function withdraw(CandidatePoolStore $store, int $entryId, string $actorUid, DateTimeImmutable $now): array {
-        $entry = $store->candidatePoolEntry($entryId);
+        try {
+            $entry = $store->candidatePoolEntry($entryId);
+        } catch (\OutOfBoundsException) {
+            throw new ValidationException('Nur eine aktive Einwilligung kann widerrufen werden.');
+        }
         if ((string)$entry['status'] !== 'active') throw new ValidationException('Nur eine aktive Einwilligung kann widerrufen werden.');
-        $updated = $store->updateCandidatePoolEntry($entryId, 'active', ['status' => 'withdrawn', 'withdrawnAt' => $now->format('Y-m-d H:i:s'), 'actorUid' => trim($actorUid)]);
-        $this->event($store, $entryId, 'withdrawn', (string)$entry['consentNoticeVersion'], 'internal', '', $actorUid, $now, null);
-        return $updated;
+        $store->deleteCandidatePoolEntry($entryId);
+        return array_merge($entry, ['status' => 'withdrawn', 'withdrawnAt' => $now->format('Y-m-d H:i:s'), 'actorUid' => trim($actorUid)]);
     }
 
     public function expireDue(CandidatePoolStore $store, DateTimeImmutable $now): int {
@@ -78,6 +82,35 @@ final class CandidatePoolService {
             if (($entry['expiresAt'] ?? null) === null || new DateTimeImmutable((string)$entry['expiresAt']) > $now) continue;
             $store->updateCandidatePoolEntry((int)$entry['id'], 'active', ['status' => 'expired', 'actorUid' => 'system']);
             $this->event($store, (int)$entry['id'], 'expired', (string)$entry['consentNoticeVersion'], 'system', '', 'system', $now, null);
+            $count++;
+        }
+        return $count;
+    }
+
+    /** Zehntägige Erneuerungs-Sperrfrist nach Ablauf (RECR-POOL-ACTIVATION). */
+    public const LOCK_DAYS = 10;
+
+    /** Löscht abgelaufene Einträge erst nach Ablauf der Sperrfrist vollständig (Eintrag, Matches, Einwilligungsnachweis). */
+    public function deleteLockedExpiredEntries(CandidatePoolStore $store, DateTimeImmutable $now): int {
+        $count = 0;
+        foreach ($store->candidatePoolEntries() as $entry) {
+            if ((string)$entry['status'] !== 'expired' || ($entry['expiresAt'] ?? null) === null) continue;
+            $lockEnd = (new DateTimeImmutable((string)$entry['expiresAt']))->modify('+' . self::LOCK_DAYS . ' days');
+            if ($lockEnd > $now) continue;
+            $store->deleteCandidatePoolEntry((int)$entry['id']);
+            $count++;
+        }
+        return $count;
+    }
+
+    /** Wendet eine geänderte Einwilligungsfrist rückwirkend auf aktive Einträge an (ab urspruenglichem Einwilligungszeitpunkt). */
+    public function recalculateActiveExpiries(CandidatePoolStore $store, array $settings, DateTimeImmutable $now): int {
+        $count = 0;
+        foreach ($store->activeCandidatePoolEntries() as $entry) {
+            if (($entry['consentedAt'] ?? null) === null) continue;
+            $expected = (new DateTimeImmutable((string)$entry['consentedAt']))->modify('+' . (int)$settings['consentMonths'] . ' months')->format('Y-m-d H:i:s');
+            if (($entry['expiresAt'] ?? null) === $expected) continue;
+            $store->updateCandidatePoolEntry((int)$entry['id'], 'active', ['expiresAt' => $expected, 'reminderSentAt' => null, 'actorUid' => 'system']);
             $count++;
         }
         return $count;

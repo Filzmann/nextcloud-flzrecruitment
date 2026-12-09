@@ -36,7 +36,11 @@ TestRunner::test('technical app identity is consistently flzrecruitment', static
     assertTrue(str_contains($listener, "linkToRoute('flzrecruitment.page.index')"), 'Standalone navigation is not app-local');
     assertTrue(!str_contains($listener, 'LocalBase'), 'Standalone navigation must not consume LocalBase');
     assertTrue(str_contains($template, "Util::addStyle('flzrecruitment', 'style');"), 'Template assets use the old app ID');
-    assertTrue(str_contains($api, "generateUrl('/apps/flzrecruitment' + path)"), 'API client uses the old app route');
+    assertTrue(str_contains($api, "appId: 'flzrecruitment'"), 'API client uses the old app route');
+    assertTrue(str_contains($template, "addScript('flzrecruitment', 'shared/api-client');"), 'The shared api-client bundle is not registered in the template');
+    $apiClientPos = strpos($template, "addScript('flzrecruitment', 'shared/api-client');");
+    $apiModulePos = strpos($template, "addScript('flzrecruitment', 'modules/api');");
+    assertTrue($apiClientPos !== false && $apiModulePos !== false && $apiClientPos < $apiModulePos, 'The shared api-client must be loaded before modules/api');
     assertTrue(str_contains($access, 'OrganizationSnapshotService'), 'Access does not consume the app-local Organization V1 adapter');
     assertTrue(str_contains($organizationAdapter, 'OCA\\FlzOrganization\\PublicApi\\V1'), 'Organization adapter bypasses the public flz_organization V1 boundary');
     assertTrue(!str_contains($organizationAdapter, 'OCA\\LocalBase'), 'Organization adapter retains a second LocalBase source');

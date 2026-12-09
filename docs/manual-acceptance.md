@@ -202,7 +202,7 @@ Begründung verpflichtend.
 | K1 | Regel ein/aus | Als Personalreferat für eine zulässige Statuskante eine Vorlage wählen, die Regel deaktiviert und danach aktiviert testen. | Ohne aktive Regel ändert sich nur der Status; mit aktiver Regel entstehen Statusprotokoll und genau ein Entwurf atomar. Es wird noch nichts versendet. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | K2 | Revision und Schlusskorrektur | Entwurf erzeugen, danach die Vorlage revidieren und im Entwurf Zieladresse, Betreff und Text ändern. | Der Entwurf behält seinen alten Vorlagen-Snapshot; die Schlusskorrekturen sind sichtbar und erst mit der Freigabe verbindlich. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | K3 | Empfänger-Nachweis | Die aus dem Personendatensatz übernommene Adresse vor Freigabe bewusst korrigieren. | Ursprüngliche Adresse, freigegebene Zieladresse und tatsächlicher Zustellempfänger bleiben getrennt sichtbar; die korrigierte Adresse wird validiert. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
-| K4 | Terminierung | Je einen synthetischen Entwurf sofort, zu einem freien Zukunftszeitpunkt und für den kommenden Montag freigeben; den Hintergrundjob vor und nach Fälligkeit ausführen. | Vor Fälligkeit erfolgt kein Versand. „Kommender Montag“ liegt um 09:00 Uhr in Europe/Berlin; nach erfolgreichem Transport steht der Entwurf auf versendet. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
+| K4 | Terminierung | Je einen synthetischen Entwurf sofort, zu einem freien Zukunftszeitpunkt und für den kommenden Montag freigeben; den Hintergrundjob vor und nach Fälligkeit ausführen. | Vor Fälligkeit erfolgt kein Versand. „Kommender Montag“ liegt um 09:00 Uhr UTC (Codebase-Konvention); nach erfolgreichem Transport steht der Entwurf auf versendet. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | K5 | Zentraler Testmodus | Als Nextcloud-Admin unter `Einstellungen → Verwaltung → Filzmann Recruitment` Testmodus und Standardadresse aktivieren; als Personalreferat eine Mail an eine andere synthetische Adresse freigeben. | Der Server stellt ausschließlich an die Testadresse zu. Oberfläche und Nachweis zeigen ursprüngliche, freigegebene und tatsächliche Adresse; Nicht-Admins können die Einstellung nicht ändern. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | K6 | Rechte, CSRF und Konflikte | Vorlagen-, Regel-, Entwurfs- und Freigabeendpunkte als unberechtigte Rolle, ohne Requesttoken sowie parallel mit alter Version aufrufen. | Jeder unzulässige Request bleibt ohne Mutation; Personalreferat verwaltet Vorlagen, `communicate` plus Bewerbungsscope schützt Entwürfe und nur Nextcloud-Admins verwalten den Testmodus. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | K7 | Retry und Logs | In isolierter Testumgebung einen Transportfehler sowie einen verwaisten Worker-Claim auslösen. | Der Auftrag bleibt mit begrenztem Retry sichtbar, ein verwaister Claim wird nach 15 Minuten wieder aufgenommen und technische Logs enthalten weder Adressen noch Betreff oder Nachrichtentext. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
@@ -229,6 +229,31 @@ Begründung verpflichtend.
 | M4 | Manipulation | Als gewöhnliches Konto sowie mit leerem, fremdem oder nichtadministrativem Ziel und mit mehr als 24 Stunden direkte Requests senden. | Zugriff beziehungsweise Eingabe wird verweigert; es entsteht keine Freigabe und keine Auditmutation. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | M5 | CSRF und Wirksamkeitsende | Schreibrequests ohne gültigen Requesttoken senden, danach eine Freigabe widerrufen, ablaufen lassen sowie dem Ziel den nativen Adminstatus entziehen. | Requests ohne Token mutieren nichts; Widerruf, Ablauf und Adminverlust beenden den fachlichen Zugriff sofort. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 
+
+## Bedienungsregression (Release-Gate)
+
+Verbindliches Prinzip ab 2026-12-04: „Was funktioniert, darf bleiben“. Vor
+jedem Release ist eine nachvollziehbare Auswirkungsanalyse des erlernten
+Bedienablaufs zu dokumentieren; unbegründete Bedienungsregressionen oder
+fehlende verpflichtende Nachweise blockieren die reguläre Freigabe. Details
+stehen im lokalen Skill `work-in-nextcloud-app` (Abschnitt „UI and
+accessibility contract“).
+
+Dokumentierter Referenzstand bei Einführung (2026-12-04): Entwicklungsreferenzstand `HEAD` des Repositories (als Entwicklungsstand gekennzeichnet, nicht als freigegeben), Nextcloud 35.0.3 (lokale DDEV-Runtime).
+
+| Feld | Eintrag |
+|---|---|
+| Referenzstand (Release/Tag/Commit) | |
+| Plattformversion (Nextcloud) | |
+| Referenzstand freigegeben? | [ ] ja [ ] nein – dann eindeutig als Entwicklungsreferenzstand kennzeichnen, nicht als freigegeben ausgeben |
+| Betroffene Rollen | |
+| Betroffene Kernabläufe | |
+
+| ID | Kernablauf | Geprüfte semantische Merkmale | Ergebnis | Warum/Beleg/Abweichung |
+|---|---|---|---|---|
+| R1 | Einstieg und Arbeitsübersicht (Bewerbungs-Workbench) | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R2 | Statusmail-Entwürfe und Versand | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R3 | Zeitlich begrenzter Admin-Vollzugriff (Abschnitt M) | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 
 ## Abschlussentscheidung
 

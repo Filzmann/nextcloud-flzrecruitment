@@ -1,6 +1,8 @@
 OC.L10N.register(
     "flzrecruitment",
     {
+      "Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.\n\nBestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.":"Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.\n\nBestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.",
+      "Bewerbungsmanagement – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.":"Bewerbungsmanagement – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.",
       " Uhr" : " Uhr",
       "; Dateiinhalte werden nicht untersucht" : "; Dateiinhalte werden nicht untersucht",
       "ASN entscheidet selbst" : "ASN entscheidet selbst",
@@ -137,6 +139,7 @@ OC.L10N.register(
       "Der Bewerberpool-Service ist nicht verfügbar." : "Der Bewerberpool-Service ist nicht verfügbar.",
       "Der Bewerberpool-Speicher ist nicht verfügbar." : "Der Bewerberpool-Speicher ist nicht verfügbar.",
       "Der Datensatz wurde parallel geändert. Bitte laden Sie ihn neu." : "Der Datensatz wurde parallel geändert. Bitte laden Sie ihn neu.",
+      "Der gemeinsame PDF.js-Loader wurde nicht geladen." : "Der gemeinsame PDF.js-Loader wurde nicht geladen.",
       "Der Server beendet den Vollzugriff spätestens nach 24 Stunden automatisch." : "Der Server beendet den Vollzugriff spätestens nach 24 Stunden automatisch.",
       "Der Statusmail-Service ist nicht verfügbar." : "Der Statusmail-Service ist nicht verfügbar.",
       "Der Titel ist ungültig." : "Der Titel ist ungültig.",
@@ -638,7 +641,6 @@ OC.L10N.register(
       "Stellenwunsch" : "Stellenwunsch",
       "Steuerklasse" : "Steuerklasse",
       "Straße" : "Straße",
-      "Strukturierte Bewerbungs- und Interviewprozesse." : "Strukturierte Bewerbungs- und Interviewprozesse.",
       "Studentisch" : "Studentisch",
       "Suchen" : "Suchen",
       "Tabelle" : "Tabelle",
@@ -704,7 +706,6 @@ OC.L10N.register(
       "Vertretungen und Erstbegleitungen" : "Vertretungen und Erstbegleitungen",
       "Vertretungsfreigaben verwalten" : "Vertretungsfreigaben verwalten",
       "Vertretungskraft hinzufügen" : "Vertretungskraft hinzufügen",
-      "Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud." : "Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.",
       "Verwaltung" : "Verwaltung",
       "Vollzeitstunden gemäß HTV" : "Vollzeitstunden gemäß HTV",
       "Von" : "Von",

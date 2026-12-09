@@ -118,6 +118,8 @@ werden wegen der sensiblen Vertragsstammdaten nicht automatisch kopiert.
 
 Die App bleibt eigenständig installierbar. Ab zwei aktivierten FLZ-Fachprodukten
 ersetzt OrgSuite den einzelnen Nextcloud-Einstieg durch das gemeinsame FLZ-Menü.
+
+- **Menü**: Ohne aktive OrgSuite registriert die App ihren eigenen Hauptnavigationseintrag „Recruitment“ (id/app `flzrecruitment`, Order 84, Route `flzrecruitment.page.index`); bei aktiver OrgSuite entscheidet der öffentliche `SuiteMenuCapability`-Vertrag (verbindliche Fallback-Regel Simon 2026-12-01: eigener Eintrag auch bei `menu_enabled === false` oder wenn `flzrecruitment` in `menu_apps.flz` fehlt). Die Consumer-Regel liegt zentral im Kategorie-A-Modul `SuiteNavigation` aus dem app-lokalen Vendor-Bundle `flz_shared` 0.5.0 (`SuiteMenuReader` auf der öffentlichen `OCP\Capabilities\ICapabilitiesManager`-API); private Nextcloud-APIs werden nicht verwendet. Navigation erteilt keine Rechte.
 Filzmann Recruitment ist Bestandteil des vollständigen Filzmann Nextcloud Plugins-Pakets und wird
 zusätzlich als eigenes Produktpaket mit LocalBase, `flz_organization` und
 OrgSuite gebaut.
@@ -134,6 +136,17 @@ Schnelle Prüfungen:
 php tests/run.php
 node tests/run-js.mjs
 ```
+
+Das committable Browser-Bundle `js/shared` (flz_shared
+`@filzmann/shared-browser` 0.4.0, inkl. `api-client.js` und `tabs.js`) stellt
+den HTTP-Transport bereit: `js/modules/api.js` nutzt
+`shared.api.ApiClient`; `templates/index.php` und `templates/admin.php` laden
+`shared/api-client` vor `modules/api`. Außerdem treibt `shared.ui.Tabs`
+(`js/shared/tabs.js`) die dynamisch gerenderten Tablists in `js/main.js`
+(Haupt-Tabs und Einstellungs-Tabs: Klick, ArrowLeft/ArrowRight/Home/End,
+aria-selected/tabindex-Roving, Panel-Umschaltung über `aria-controls`);
+`templates/index.php` lädt `shared/tabs` vor `main`, und `js/main.js` ruft
+nach jedem Neu-Render einer Tablist `refresh()` auf.
 
 Ein ausschließlich synthetischer, wiederholbarer Demo-Datensatz kann in einer
 bewusst gewählten lokalen Demo- oder Abnahmeumgebung installiert werden:
@@ -175,7 +188,10 @@ Der Befehl verwendet keine Zugangsdaten und ist idempotent. Originaltexte und
 PDFs werden app-privat gespeichert; Dateipfade enthalten ausschließlich
 Nachrichten-ID und Inhaltsfingerprint. Die Inline-Vorschau prüft den
 gespeicherten Hash vor jeder Ausgabe und folgt dem Posteingangs- oder
-Bewerbungsscope. PDF.js 6.2.108 wird dafür vollständig app-lokal geladen.
+Bewerbungsscope. PDF.js 6.2.108 wird dafür vollständig app-lokal geladen –
+das dynamische Importieren und die Worker-/Font-/CMap-Konfiguration übernimmt
+der zentrale flz_shared-Browser-Loader `js/shared/pdfjs-loader.js`
+(`window.OCA.FlzRecruitment.Shared.pdfjs`).
 Markierungen und Feldverknüpfungen bleiben außerhalb des Original-PDFs; das
 Ergänzen erfordert `manage_documents` und das jeweilige Feldrecht. Bestehende
 strukturierte Werte werden nicht still überschrieben, und der freie

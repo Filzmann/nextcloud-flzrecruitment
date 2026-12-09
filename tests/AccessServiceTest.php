@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\LocalBase\AppInfo { final class Application { public const APP_ID = 'localbase'; } }
 namespace OCA\FlzRecruitment\AppInfo { final class Application { public const APP_ID = 'flzrecruitment'; } }
-namespace OCA\FlzRecruitment\Service { interface TemporaryAdminAccessChecker { public function hasActiveGrant(string $uid): bool; } }
+namespace OCA\FlzRecruitment\Service { final class TemporaryAdminAccessChecker implements \OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker { public function __construct(private bool $active = false) {} public function hasActiveGrant(string $uid): bool { return $this->active; } } }
 
 namespace {
     use OCA\FlzRecruitment\Exception\AccessDeniedException;
@@ -72,7 +72,7 @@ namespace {
             $groups,
             $organizationService,
             new RecruitmentPermissionSettingsService($config, new TestUsers(), $organizationService),
-            new class($activeGrant) implements TemporaryAdminAccessChecker { public function __construct(private bool $active) {} public function hasActiveGrant(string $uid): bool { return $this->active; } },
+            new TemporaryAdminAccessChecker($activeGrant),
         );
     };
 
@@ -80,7 +80,7 @@ namespace {
         $config = new TestConfig();
         $groups = new TestGroups([]);
         $organizationService = new FixedOrganizationSnapshotService($organization());
-        $anonymous = new RecruitmentAccessService(new TestSession(null), $groups, $organizationService, new RecruitmentPermissionSettingsService($config, new TestUsers(), $organizationService), new class implements TemporaryAdminAccessChecker { public function hasActiveGrant(string $uid): bool { return false; } });
+        $anonymous = new RecruitmentAccessService(new TestSession(null), $groups, $organizationService, new RecruitmentPermissionSettingsService($config, new TestUsers(), $organizationService), new TemporaryAdminAccessChecker(false));
         assertThrows(static fn () => $anonymous->requireAnyAccess(), AccessDeniedException::class);
 
         $finance = $dependencies('finance-user', ['flz-Finanzen' => ['finance-user']]);

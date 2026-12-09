@@ -40,7 +40,7 @@ TestRunner::test('approved status mail can be scheduled for next Monday and redi
         'templateId' => 7,
         'templateRevision' => 3,
     ];
-    $now = new DateTimeImmutable('2026-08-15 14:30:00', new DateTimeZone('Europe/Berlin'));
+    $now = new DateTimeImmutable('2026-08-15 14:30:00', new DateTimeZone('UTC'));
 
     $approved = $workflow->approveDraft(
         $draft,
@@ -58,7 +58,7 @@ TestRunner::test('approved status mail can be scheduled for next Monday and redi
     assertSame('ari.neu@example.invalid', $approved['intendedRecipient']);
     assertSame('mailtest@example.invalid', $approved['deliveryRecipient']);
     assertSame(true, $approved['testMode']);
-    assertSame('2026-08-17T09:00:00+02:00', $approved['scheduledAt']);
+    assertSame('2026-08-17T09:00:00+00:00', $approved['scheduledAt']);
     assertSame('Geänderter Betreff', $approved['subject']);
     assertSame('<p>Geänderter Text kurz vor Versand.</p>', $approved['body']);
     assertSame('html', $approved['bodyFormat']);
@@ -77,11 +77,11 @@ TestRunner::test('status mail rejects unknown placeholders, past schedules and i
         'status' => 'draft', 'originalRecipient' => 'ari@example.invalid',
         'subject' => 'Betreff', 'body' => 'Text', 'templateId' => 1, 'templateRevision' => 1,
     ];
-    $now = new DateTimeImmutable('2026-08-15 14:30:00', new DateTimeZone('Europe/Berlin'));
+    $now = new DateTimeImmutable('2026-08-15 14:30:00', new DateTimeZone('UTC'));
     assertThrows(
         static fn () => $workflow->approveDraft(
             $draft, 'Betreff', 'Text', 'ari@example.invalid', StatusMailWorkflow::TIMING_SCHEDULED,
-            new DateTimeImmutable('2026-08-15 14:29:59', new DateTimeZone('Europe/Berlin')),
+            new DateTimeImmutable('2026-08-15 14:29:59', new DateTimeZone('UTC')),
             $now,
         ),
         ValidationException::class,
@@ -128,7 +128,7 @@ TestRunner::test('missing canonical address does not block the draft but require
     assertSame('', $draft['originalRecipient']);
     $approved = $workflow->approveDraft(
         $draft, 'Zwischenstand', 'Text', 'ari@example.invalid', StatusMailWorkflow::TIMING_IMMEDIATE,
-        null, new DateTimeImmutable('2026-08-15 14:30:00', new DateTimeZone('Europe/Berlin')),
+        null, new DateTimeImmutable('2026-08-15 14:30:00', new DateTimeZone('UTC')),
     );
     assertSame('ari@example.invalid', $approved['intendedRecipient']);
 });

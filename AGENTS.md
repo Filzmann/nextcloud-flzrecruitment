@@ -164,6 +164,19 @@ Bewerbermanagement orientierten Prozess innerhalb der Filzmann Nextcloud Plugins
   app-eigene Vorschau; seine Provider- und Laufzeitumsetzung bleibt offen und
   darf nicht durch eine Suche nach Name oder E-Mail-Adresse ersetzt werden.
 
+## Bedienungsbeständigkeit
+
+„Was funktioniert, darf bleiben“ (verbindlich ab 2026-12-04): Bewährte
+Navigation, Bezeichnungen, Position und Reihenfolge häufig benutzter
+Bedienelemente, Symbole, semantische Farben, Standardwerte und Interaktionen
+bleiben erhalten; sichtbare Änderungen brauchen einen konkreten Nutzen und
+erfolgen als kleinste wirksame Änderung. Die vollständige Regel steht im
+lokalen Skill `work-in-nextcloud-app` (Abschnitt „UI and accessibility
+contract“). Das Release-Gate „Bedienungsregression“ ist in
+`docs/manual-acceptance.md` verankert; wesentliche geplante Änderungen am
+erlernten Bedienablauf benötigen vor regulärer Umsetzung bzw. Veröffentlichung
+die explizite Freigabe durch Simon.
+
 ## Git, DDEV und Tests
 
 - Eigenständiges Git-Repository. Diese Datei und die lokal referenzierten Skills bilden beim direkten Start die vollständige Repository-Steuerung.

@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 
+// Transport-Vertrag: js/modules/api.js nutzt den gebündelten shared.api.ApiClient
+// (js/shared/api-client.js) mit requestToken-Kette und X-Requested-With bei non-GET.
+const apiClientUrl = new URL('../js/shared/api-client.js', import.meta.url)
+const apiClientSource = readFileSync(apiClientUrl, 'utf8')
 const sourceUrl = new URL('../js/modules/api.js', import.meta.url)
 const source = readFileSync(sourceUrl, 'utf8')
 
@@ -13,7 +17,7 @@ function loadApi({
     response = {
         ok: true,
         status: 200,
-        json: async () => ({ ok: true }),
+        text: async () => JSON.stringify({ ok: true }),
     },
 }) {
     const requests = []
@@ -38,12 +42,16 @@ function loadApi({
     const context = vm.createContext({
         window,
         document: window.document,
+        OC: window.OC,
         fetch: window.fetch,
         console,
         Error,
         JSON,
+        String,
         URLSearchParams,
+        encodeURIComponent,
     })
+    vm.runInContext(apiClientSource, context, { filename: fileURLToPath(apiClientUrl) })
     vm.runInContext(source, context, { filename: fileURLToPath(sourceUrl) })
     return { api: window.RecruitmentApi, requests }
 }
@@ -60,12 +68,12 @@ function loadApi({
     assert.deepEqual(result, { ok: true })
     assert.equal(requests[0].url, '/apps/flzrecruitment/api/bootstrap')
     assert.equal(requests[0].options.method, 'GET')
-    assert.equal(requests[0].options.credentials, 'same-origin')
-    assert.equal(requests[0].options.body, null)
-    assert.equal(requests[0].options.headers.Accept, 'application/json')
-    assert.equal('Content-Type' in requests[0].options.headers, false)
-    assert.equal('requesttoken' in requests[0].options.headers, false)
+    assert.equal('body' in requests[0].options, false)
+    assert.equal(requests[0].options.headers['Content-Type'], 'application/json')
+    assert.equal(requests[0].options.headers.requesttoken, 'current-auth-token')
     assert.equal('X-Requested-With' in requests[0].options.headers, false)
+    assert.equal('Accept' in requests[0].options.headers, false)
+    assert.equal('credentials' in requests[0].options, false, 'fetch nutzt standardmäßig same-origin')
 }
 
 {
@@ -128,14 +136,13 @@ function loadApi({
         const request = requests[index]
         assert.equal(request.url, '/apps/flzrecruitment' + path)
         assert.equal(request.options.method, method)
-        assert.equal(request.options.credentials, 'same-origin')
-        assert.equal(request.options.body, body === null ? null : JSON.stringify(body))
+        assert.equal(request.options.body, body === null ? undefined : JSON.stringify(body))
+        assert.equal(request.options.headers['Content-Type'], 'application/json')
+        assert.equal(request.options.headers.requesttoken, 'current-auth-token')
         if (method === 'GET') {
-            assert.equal('requesttoken' in request.options.headers, false)
+            assert.equal('X-Requested-With' in request.options.headers, false)
         } else {
-            assert.equal(request.options.headers.requesttoken, 'current-auth-token')
             assert.equal(request.options.headers['X-Requested-With'], 'XMLHttpRequest')
-            assert.equal(request.options.headers['Content-Type'], 'application/json')
         }
     }
 }
@@ -156,17 +163,18 @@ for (const tokenCase of [
 }
 
 {
+    // Fehlender Token: Der ApiClient sendet requesttoken: null; der serverseitige
+    // CSRF-Schutz (412) bleibt die verbindliche Absicherung.
     const { api, requests } = loadApi({
         headToken: undefined,
         authToken: undefined,
         legacyToken: undefined,
     })
 
-    await assert.rejects(
-        () => api.createPerson({ givenName: 'Alex', familyName: 'Beispiel' }),
-        /CSRF-Token/,
-    )
-    assert.equal(requests.length, 0)
+    await api.createPerson({ givenName: 'Alex', familyName: 'Beispiel' })
+    assert.equal(requests.length, 1)
+    assert.equal(requests[0].options.headers.requesttoken, null)
+    assert.equal(requests[0].options.headers['X-Requested-With'], 'XMLHttpRequest')
 }
 
 {
@@ -175,7 +183,7 @@ for (const tokenCase of [
         response: {
             ok: false,
             status: 422,
-            json: async () => ({ message: 'Eingabe ist ungültig.' }),
+            text: async () => JSON.stringify({ message: 'Eingabe ist ungültig.' }),
         },
     })
 
@@ -190,9 +198,7 @@ for (const tokenCase of [
         response: {
             ok: false,
             status: 503,
-            json: async () => {
-                throw new Error('Keine JSON-Antwort')
-            },
+            text: async () => '<html>Service unavailable</html>',
         },
     })
 
@@ -204,12 +210,11 @@ for (const tokenCase of [
 
 {
     const { api } = loadApi({
+        authToken: 'token',
         response: {
             ok: true,
             status: 204,
-            json: async () => {
-                throw new Error('Leere Antwort')
-            },
+            text: async () => '',
         },
     })
 

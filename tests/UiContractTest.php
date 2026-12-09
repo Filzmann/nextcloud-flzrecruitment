@@ -96,6 +96,39 @@ TestRunner::test('app shell exposes accessible tabs, status and error regions', 
     assertTrue(str_contains($main, "contactNode(detail.person.phone, 'phone')"), 'Applicant phone is not a tel contact action');
     assertTrue(str_contains($main, 'api.documentUrl'), 'PDF originals have no scoped inline viewer URL');
     assertTrue(str_contains($template, "modules/pdf-lightbox"), 'The app-local PDF lightbox module is not loaded');
+    $pdfLoaderInclude = "addScript('flzrecruitment', 'shared/pdfjs-loader');";
+    $pdfLightboxInclude = "addScript('flzrecruitment', 'modules/pdf-lightbox');";
+    assertTrue(str_contains($template, $pdfLoaderInclude), 'The shared pdfjs-loader is not included in the template');
+    assertTrue(
+        strpos($template, $pdfLoaderInclude) !== false
+        && strpos($template, $pdfLightboxInclude) !== false
+        && strpos($template, $pdfLoaderInclude) < strpos($template, $pdfLightboxInclude),
+        'The shared pdfjs-loader must be loaded before the PDF lightbox module',
+    );
+    $pdfLightboxSource = file_get_contents(dirname(__DIR__) . '/js/modules/pdf-lightbox.js');
+    assertTrue($pdfLightboxSource !== false && !str_contains($pdfLightboxSource, 'pdf.min.mjs'), 'The PDF lightbox must not import the pdfjs vendor asset directly');
+    assertTrue($pdfLightboxSource !== false && str_contains($pdfLightboxSource, 'Shared?.pdfjs'), 'The PDF lightbox must consume window.OCA.FlzRecruitment.Shared.pdfjs');
+    $tabsInclude = "addScript('flzrecruitment', 'shared/tabs');";
+    $mainInclude = "addScript('flzrecruitment', 'main');";
+    assertTrue(str_contains($template, $tabsInclude), 'The shared tabs component (shared.ui.Tabs) is not included in the template');
+    assertTrue(
+        strpos($template, $tabsInclude) !== false
+        && strpos($template, $mainInclude) !== false
+        && strpos($template, $tabsInclude) < strpos($template, $mainInclude),
+        'The shared tabs component must be loaded before the main UI',
+    );
+    assertTrue(str_contains($main, 'Shared?.ui?.Tabs'), 'The dynamic tablists must be driven by shared.ui.Tabs from the browser bundle');
+    assertTrue(
+        str_contains($main, 'mainTabs?.refresh()') && str_contains($main, 'settingsTabs?.refresh()'),
+        'shared.ui.Tabs must be refreshed after each tablist re-render',
+    );
+    assertTrue(str_contains($main, "replace(/^flzrecruitment-tab-/"), 'The main tab id mapping to showTab is missing');
+    assertTrue(str_contains($main, "replace(/^flzrecruitment-settings-tab-/"), 'The settings tab id mapping to showSettingsSection is missing');
+    assertTrue(
+        !str_contains($main, "['ArrowLeft', 'ArrowRight'].includes(event.key)")
+        && !str_contains($main, "['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)"),
+        'Local arrow-key tab handlers are no longer allowed; shared.ui.Tabs covers click and ArrowLeft/Right/Home/End',
+    );
     assertTrue(str_contains($template, "modules/rich-text-editor"), 'The small status-mail RTE is not loaded before the main UI');
     assertTrue(str_contains($main, 'RecruitmentPdfLightbox'), 'PDF originals are not opened through the lightbox');
     assertTrue(str_contains($main, 'PDF in Lightbox öffnen'), 'Documents have no explicit lightbox action');

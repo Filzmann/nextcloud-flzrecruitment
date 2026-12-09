@@ -83,3 +83,8 @@ TestRunner::test('runtime discovery does not promise fixed host paths', static f
         assertSame(false, str_contains($source, $fixedPath), 'Feste Hostpfade dürfen keine PDF-Fähigkeit versprechen.');
     }
 });
+
+TestRunner::test('a timed-out PDF engine is killed with SIGKILL so proc_close cannot block', static function (): void {
+    $source = (string)file_get_contents(__DIR__ . '/../lib/Service/LocalPdfTextExtractor.php');
+    assertSame(true, (bool)preg_match('/proc_terminate\(\$process,\s*9\)/', $source), 'Timeout-Pfad muss den Kindprozess mit SIGKILL (9) beenden.');
+});

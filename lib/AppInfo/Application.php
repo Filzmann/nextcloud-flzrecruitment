@@ -15,10 +15,13 @@ use OCA\FlzRecruitment\Contract\DocumentReviewStore;
 use OCA\FlzRecruitment\Listener\StandaloneNavigationListener;
 use OCA\FlzRecruitment\Permission\NextcloudRecruitmentPermissionSource;
 use OCA\FlzRecruitment\Permission\RecruitmentPermissionProviderListener;
-use OCA\FlzRecruitment\Repository\TemporaryAdminAccessRepository;
-use OCA\FlzRecruitment\Repository\TemporaryAdminAccessRepositoryInterface;
-use OCA\FlzRecruitment\Service\TemporaryAdminAccessChecker;
-use OCA\FlzRecruitment\Service\TemporaryAdminAccessService;
+use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\DbTemporaryAdminAccessRepository;
+use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\GroupTemporaryAdminAccessManagerPolicy;
+use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker;
+use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManager;
+use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManagerPolicy;
+use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
+use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
 use OCA\FlzRecruitment\Permission\RecruitmentPermissionSourceInterface;
 use OCA\FlzRecruitment\Privacy\RecruitmentPrivacyProviderListener;
 use OCA\FlzRecruitment\Privacy\RecruitmentProcessingMetadataProviderListener;
@@ -33,16 +36,46 @@ use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\App\IAppManager;
+use OC\CapabilitiesManager;
+use OCP\IDBConnection;
+use OCP\IL10N;
+use OCP\INavigationManager;
+use OCP\IURLGenerator;
+use OCP\IUserSession;
+use OCP\Lock\ILockingProvider;
+use OCP\IGroupManager;
 use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
+use Throwable;
 
 final class Application extends App implements IBootstrap {
     public const APP_ID = 'flzrecruitment';
 
     public function __construct(array $urlParams = []) {
+        require_once dirname(__DIR__, 2) . '/vendor/flz-shared/php/vendor/autoload.php';
         parent::__construct(self::APP_ID, $urlParams);
     }
 
     public function register(IRegistrationContext $context): void {
+        // Standalone-Navigation konsumiert das zentrale SuiteNavigation-Modul aus
+        // flz_shared 0.5.0 (Vendor-Bundle); der orgsuite-SuiteMenuCapability-Vertrag
+        // wird ausschliesslich ueber die oeffentliche OCP-Capabilities-API gelesen.
+        $context->registerService(StandaloneNavigationListener::class, static function ($c): StandaloneNavigationListener {
+            try {
+                $capabilities = $c->get(CapabilitiesManager::class);
+            } catch (Throwable) {
+                // Kein aufloesbarer CapabilitiesManager: Listener faellt auf leere Capabilities zurueck.
+                $capabilities = null;
+            }
+            return new StandaloneNavigationListener(
+                $c->get(IUserSession::class),
+                $c->get(IAppManager::class),
+                $c->get(INavigationManager::class),
+                $capabilities,
+                $c->get(IURLGenerator::class),
+                $c->get(IL10N::class),
+            );
+        });
         $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
 
         // Event-Listener nur registrieren, wenn die Event-Klassen existieren (Provider-Apps kontrolliert fehlen koennen)
@@ -56,8 +89,14 @@ final class Application extends App implements IBootstrap {
             $context->registerEventListener(RegisterPermissionProvidersEvent::class, RecruitmentPermissionProviderListener::class);
         }
 
+        // App-lokaler Admin-Vollzugriff (ADR 0004) kommt aus dem Kategorie-A-Bundle;
+        // Tabelle und Manager-Gruppe bleiben app-lokal konfiguriert.
+        $context->registerService(DbTemporaryAdminAccessRepository::class, static fn($c): DbTemporaryAdminAccessRepository => new DbTemporaryAdminAccessRepository($c->get(IDBConnection::class), 'recr_admin_access', $c->get(ILockingProvider::class)));
+        $context->registerServiceAlias(TemporaryAdminAccessRepositoryInterface::class, DbTemporaryAdminAccessRepository::class);
+        $context->registerService(GroupTemporaryAdminAccessManagerPolicy::class, static fn($c): GroupTemporaryAdminAccessManagerPolicy => new GroupTemporaryAdminAccessManagerPolicy($c->get(IGroupManager::class), 'Datenschutzbeauftragte'));
+        $context->registerServiceAlias(TemporaryAdminAccessManagerPolicy::class, GroupTemporaryAdminAccessManagerPolicy::class);
         $context->registerServiceAlias(TemporaryAdminAccessChecker::class, TemporaryAdminAccessService::class);
-        $context->registerServiceAlias(TemporaryAdminAccessRepositoryInterface::class, TemporaryAdminAccessRepository::class);
+        $context->registerServiceAlias(TemporaryAdminAccessManager::class, TemporaryAdminAccessService::class);
         $context->registerServiceAlias(RecruitmentPermissionSourceInterface::class, NextcloudRecruitmentPermissionSource::class);
         $context->registerServiceAlias(MailInboxStore::class, RecruitmentRepository::class);
         $context->registerServiceAlias(CandidatePoolStore::class, RecruitmentRepository::class);

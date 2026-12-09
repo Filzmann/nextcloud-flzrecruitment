@@ -154,6 +154,16 @@ Server installiertes Modell ist dort bereits als noch nicht angebundene und
 nicht aktivierbare Alternative sichtbar; eine Übertragung an externe
 KI-Dienste findet nicht statt.
 
+**Produktentscheidung „bewusst ohne KI" (festgehalten 2026-12-06):** Filzmann
+Recruitment enthält kein KI-Screening und keine KI-Bewertung von Bewerbungen.
+Auch die manuelle Fünf-Sterne-Bewertung (siehe Roadmap RECR-APPLICANT-RATING)
+löst weder Scoring, Ranking, Profiling, Empfehlungen noch eine automatische
+Entscheidung aus; die endgültige Auswahl bleibt immer eine menschliche
+Entscheidung. Begründung: KI-gestützte Personalauswahl fällt unter den EU AI
+Act Anhang III Nr. 4 (Hochrisiko, Pflichten ab 2.12.2027) und § 87 I Nr. 6
+BetrVG; „bewusst ohne KI" ist damit ein Compliance-Argument gegenüber
+US-Cloud-ATS, nicht nur eine Produktlinie.
+
 Mit der bestätigten Zuordnung werden Anrede, Titel, private E-Mail,
 Telefonnummer, geplanter Eintritt und Ort in bislang leere Vertragsfelder
 vorbelegt. Vorhandene Werte bleiben unverändert. Der Vertragsbereich ist im

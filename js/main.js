@@ -46,6 +46,32 @@
         },
         applicationMoveAreaKey: '',
     }
+    // Tab-Interaktion (Klick, ArrowLeft/ArrowRight/Home/End, aria-selected/tabindex-Roving,
+    // Panel-Umschaltung ueber aria-controls) kommt aus dem flz_shared-Browser-Bundle
+    // (shared/tabs, im Template vor main.js geladen). Nach jedem Neu-Render einer
+    // Tablist wird refresh() gerufen, damit shared.ui.Tabs die neuen Tabs bindet.
+    const sharedTabs = root.OCA?.FlzRecruitment?.Shared?.ui?.Tabs || null
+    const mainTabs = sharedTabs
+        ? new sharedTabs({
+            root: document,
+            tablistSelector: '#flzrecruitment-tabs',
+            onChange: (tab) => {
+                const id = tab.id.replace(/^flzrecruitment-tab-/, '')
+                // Tastatur-Navigation: shared.ui.Tabs fokussiert den Tab bei Arrow/Home/End;
+                // nach dem Neu-Render der Tablist den Fokus auf den neuen aktiven Tab setzen.
+                const refocus = typeof tab.matches === 'function' ? tab.matches(':focus-visible') : document.activeElement === tab
+                showTab(id)
+                if (refocus) document.getElementById(`flzrecruitment-tab-${id}`)?.focus()
+            },
+        })
+        : null
+    const settingsTabs = sharedTabs
+        ? new sharedTabs({
+            root: document,
+            tablistSelector: '.flzrecruitment-settings-nav',
+            onChange: (tab) => showSettingsSection(tab.id.replace(/^flzrecruitment-settings-tab-/, ''), true),
+        })
+        : null
     const hiringFields = [
         ['salutation', translate('flzrecruitment', 'Anrede')], ['title', translate('flzrecruitment', 'Titel')], ['birthName', translate('flzrecruitment', 'Geburtsname')],
         ['birthDate', translate('flzrecruitment', 'Geburtsdatum'), 'date'], ['birthPlace', translate('flzrecruitment', 'Geburtsort')],
@@ -258,7 +284,12 @@
     }
 
     function mailBodyHtml(body, format = 'plain') {
-        if (format === 'html') return String(body || '')
+        if (format === 'html') {
+            const sanitizer = root.RecruitmentSanitizeHtml && root.RecruitmentSanitizeHtml.sanitizeHtml
+            if (sanitizer) return sanitizer(body)
+            // fail-closed ohne Sanitizer-Modul: HTML als Text escapen
+            return String(body || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]))
+        }
         const escaped = String(body || '').trim()
             .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
             .replaceAll('"', '&quot;').replaceAll("'", '&#039;')
@@ -361,18 +392,9 @@
             tab.setAttribute('aria-controls', `flzrecruitment-panel-${id}`)
             tab.setAttribute('aria-selected', String(state.activeTab === id))
             tab.tabIndex = state.activeTab === id ? 0 : -1
-            tab.addEventListener('click', () => showTab(id))
-            tab.addEventListener('keydown', (event) => {
-                if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
-                event.preventDefault()
-                const index = definitions.findIndex(([definitionId]) => definitionId === id)
-                const offset = event.key === 'ArrowRight' ? 1 : -1
-                const next = definitions[(index + offset + definitions.length) % definitions.length][0]
-                showTab(next)
-                document.getElementById(`flzrecruitment-tab-${next}`)?.focus()
-            })
             tabs.append(tab)
         }
+        mainTabs?.refresh()
     }
 
     function showTab(id) {
@@ -427,29 +449,19 @@
             role: 'tablist',
             'aria-label': translate('flzrecruitment', 'Einstellungsbereiche'),
         })
-        for (const [index, definition] of definitions.entries()) {
+        for (const definition of definitions) {
             const tab = button(definition.label, 'button', 'flzrecruitment-settings-tab')
             tab.id = `flzrecruitment-settings-tab-${definition.id}`
             tab.setAttribute('role', 'tab')
             tab.setAttribute('aria-controls', `flzrecruitment-settings-panel-${definition.id}`)
             tab.setAttribute('aria-selected', String(state.activeSettingsSection === definition.id))
             tab.tabIndex = state.activeSettingsSection === definition.id ? 0 : -1
-            tab.addEventListener('click', () => showSettingsSection(definition.id, true))
-            tab.addEventListener('keydown', (event) => {
-                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-                event.preventDefault()
-                let nextIndex = index
-                if (event.key === 'ArrowLeft') nextIndex = (index - 1 + definitions.length) % definitions.length
-                else if (event.key === 'ArrowRight') nextIndex = (index + 1) % definitions.length
-                else if (event.key === 'Home') nextIndex = 0
-                else if (event.key === 'End') nextIndex = definitions.length - 1
-                showSettingsSection(definitions[nextIndex].id, true)
-            })
             navigation.append(tab)
         }
         const settingsContent = element('div', { className: 'flzrecruitment-settings-content' })
         view.append(navigation, settingsContent)
         content.replaceChildren(view)
+        settingsTabs?.refresh()
 
         if (state.activeSettingsSection === 'mail-templates') renderMailTemplates(settingsContent, true)
         else if (state.activeSettingsSection === 'permissions') renderPermissions(settingsContent, true)

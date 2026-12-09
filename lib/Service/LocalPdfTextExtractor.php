@@ -81,7 +81,8 @@ final class LocalPdfTextExtractor implements PdfTextExtractor {
                 $status = proc_get_status($process);
                 if (!$status['running']) break;
                 if (microtime(true) >= $deadline) {
-                    proc_terminate($process);
+                    // SIGKILL statt SIGTERM: proc_close blockiert, wenn der Kindprozess SIGTERM ignoriert.
+                    proc_terminate($process, 9);
                     fclose($pipes[1]);
                     fclose($pipes[2]);
                     proc_close($process);

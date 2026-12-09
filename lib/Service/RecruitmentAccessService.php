@@ -7,6 +7,7 @@ namespace OCA\FlzRecruitment\Service;
 use OCA\FlzRecruitment\Exception\AccessDeniedException;
 use OCA\FlzRecruitment\Organization\OrganizationSnapshot;
 use OCA\FlzRecruitment\Organization\OrganizationSnapshotService;
+use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -79,6 +80,11 @@ final class RecruitmentAccessService {
 
     public function requireManagePermissionMatrix(): void {
         if (!$this->policy()->canManagePermissionMatrix($this->actor())) throw new AccessDeniedException();
+    }
+
+    /** Nur die Nextcloud-Gruppe „Datenschutzbeauftragte“ darf die Bewerberpool-Einstellungen pflegen (RECR-POOL-ACTIVATION). */
+    public function requirePrivacyOfficer(): void {
+        if (!$this->actor()['isPrivacyOfficer']) throw new AccessDeniedException();
     }
 
     /** @return array<string, bool> */

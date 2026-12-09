@@ -5,6 +5,7 @@ declare(strict_types=1);
 use OCP\Util;
 
 Util::addStyle('flzrecruitment', 'style');
+Util::addScript('flzrecruitment', 'shared/api-client');
 Util::addScript('flzrecruitment', 'modules/api');
 Util::addScript('flzrecruitment', 'shared/overlay');
 Util::addScript('flzrecruitment', 'admin-access');
@@ -15,8 +16,11 @@ if ($_['hasRecruitmentAccess'] ?? false) {
     Util::addScript('flzrecruitment', 'modules/application-workbench');
     Util::addScript('flzrecruitment', 'modules/settings-navigation');
     Util::addScript('flzrecruitment', 'modules/dialog-overlay');
+    Util::addScript('flzrecruitment', 'shared/pdfjs-loader');
     Util::addScript('flzrecruitment', 'modules/pdf-lightbox');
+    Util::addScript('flzrecruitment', 'modules/sanitize-html');
     Util::addScript('flzrecruitment', 'modules/rich-text-editor');
+    Util::addScript('flzrecruitment', 'shared/tabs');
     Util::addScript('flzrecruitment', 'main');
 }
 ?>

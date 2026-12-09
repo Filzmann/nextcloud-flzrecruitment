@@ -99,16 +99,15 @@ namespace RecruitmentTests {
     assertSame('Datenschutzbeauftragte', $grantManagementRule?->condition->groupId);
     assertSame('all', $grantManagementRule?->scope);
 
-    $firstGuide = array_values(array_filter(
-        $rules('recruitment.view_first_guide_dossier'),
-        static fn($rule): bool => $rule->scope === 'released-first-guide-access:area:north',
-    ))[0] ?? null;
-    assertTrue($firstGuide !== null);
-    assertSame('all', $firstGuide->condition->operator);
-    assertSame(
-        ['flz-EB', 'flz-Area-North'],
-        array_map(static fn($condition): ?string => $condition->groupId, $firstGuide->condition->children),
-    );
+    // Die Erstbegleitungsakte wird nicht pro Bereich einzeln projiziert, sondern einmal
+    // "im eigenen Bereich"; der Bereich folgt zur Laufzeit aus der Bereichsmitgliedschaft.
+    $firstGuideRules = $rules('recruitment.view_first_guide_dossier');
+    assertSame(1, count($firstGuideRules));
+    $firstGuide = $firstGuideRules[0] ?? null;
+    assertSame('released-first-guide-access:own-area', $firstGuide?->scope);
+    assertSame('group', $firstGuide?->condition->operator);
+    assertSame('flz-EB', $firstGuide?->condition->groupId);
+    assertTrue(str_contains($firstGuide?->detail ?? '', 'eigenen Bereich'));
 
     $documentRules = $rules('recruitment.manage_documents');
     assertTrue(str_contains($documentRules[0]->detail ?? '', 'Dateiinhalte werden nicht untersucht'));

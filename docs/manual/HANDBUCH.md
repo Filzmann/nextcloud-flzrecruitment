@@ -2,6 +2,11 @@
 
 Strukturierte Bewerbungs- und Interviewprozesse.
 
+Filzmann Recruitment ist ein On-Prem-Bewerbermanagement (ATS) auf Ihrem
+eigenen Nextcloud-Server: DSGVO-konform, ohne AVV mit US-Cloud-Anbietern,
+alle Bewerbendaten bleiben in Ihrer Nextcloud. Bewusst ohne KI-Screening
+(EU AI Act Anhang III Nr. 4) — jede Auswahlentscheidung bleibt menschlich.
+
 ## Für Anwenderinnen und Anwender
 
 Sie öffnen die App über das App-Menü oben in Nextcloud. Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.
