@@ -22,6 +22,7 @@ Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Dat
     <background-jobs>
         <job>OCA\FlzRecruitment\BackgroundJob\DeliverStatusMailJob</job>
         <job>OCA\FlzRecruitment\BackgroundJob\CandidatePoolMaintenanceJob</job>
+        <job>OCA\FlzRecruitment\BackgroundJob\InboundMailboxFetchJob</job>
     </background-jobs>
     <commands>
         <command>OCA\FlzRecruitment\Command\SeedDemoCommand</command>

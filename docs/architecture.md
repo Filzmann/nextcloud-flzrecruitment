@@ -529,14 +529,23 @@ Zeitpunkt für sechs Monate, jedoch keine Kopie der Daten.
 
 ## Spätere Integrationen
 
-Ein IMAP-Adapter darf nur öffentliche Protokollschnittstellen verwenden und
-keine Tabellen anderer Apps lesen. Ein späterer Adapter übergibt normalisierte
-Nachrichten an den vorhandenen `MailInboxService`; Message-ID,
-Inhaltsfingerprint und persistente Fehlerzustände sind bereits Teil dieser
-Grenze. Zugangsdaten, Hintergrundabruf, Retry und Postfachadministration sind
-noch nicht umgesetzt. Der Statuswechsel-Versand nutzt bereits die oben
-beschriebene Outbox; Antwortzuordnung und weitere Nachrichtentypen bleiben
-getrennte Folgepakete.
+Der IMAP-Empfangsadapter (`ImapInboundMailboxAdapter` über `ImapConnection`)
+verwendet ausschließlich öffentliche Protokollschnittstellen (RFC 3501 über
+Streams, ohne PHP-Erweiterung) und liest keine Tabellen anderer Apps. Er deckt
+Kopano und IMAP-Standard über dieselbe Protokollschnittstelle ab; Kopano
+erzwingt TLS und kann eine adminseitige Servervorgabe nutzen. Der Adapter
+übergibt normalisierte Nachrichten an den vorhandenen `MailInboxService`;
+Message-ID, Inhaltsfingerprint und persistente Fehlerzustände sind Teil dieser
+Grenze. Die Postfachkonfiguration liegt app-weit im nativen `IAppConfig`, das
+Passwort ausschließlich `ICrypto`-verschlüsselt mit sensitivem Flag; Listen,
+Antworten und Logs enthalten niemals Secrets. Der `InboundMailboxFetchJob`
+ruft alle aktivierten Postfächer alle 15 Minuten ab (UID-Watermark und
+UIDVALIDITY je Postfach, vollständiger Rescan bei serverseitigem Reset,
+Duplikate werden fachlich gefiltert), und die Admin-Routen des
+`InboundMailboxAdminController` bleiben auf native Nextcloud-Admins beschränkt
+und CSRF-geschützt. Der Statuswechsel-Versand nutzt die oben beschriebene
+Outbox; Antwortzuordnung und weitere Nachrichtentypen bleiben getrennte
+Folgepakete.
 
 Die `ApplicationMailFieldExtractor`-Komponente arbeitet rein auf bereits
 empfangenem Mailtext und normalisiertem Text textbasierter Lebensläufe und
