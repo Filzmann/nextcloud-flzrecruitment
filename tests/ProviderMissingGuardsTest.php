@@ -59,7 +59,8 @@ if (!class_exists('OCP\\Server')) {
     eval('namespace OCP { final class Server { public static function get(string $class): ?object { return null; } } }');
 }
 if (!interface_exists('OCP\\AppFramework\\Bootstrap\\IRegistrationContext')) {
-    eval('namespace OCP\\AppFramework\\Bootstrap { interface IRegistrationContext { public function registerEventListener(string $eventClass, string $listenerClass): void; public function registerServiceAlias(string $interface, string $implementation): void; } }');
+    eval('namespace OCP\\AppFramework\\Bootstrap { interface IRegistrationContext {
+    public function registerCapability(string $capability): void; public function registerEventListener(string $eventClass, string $listenerClass): void; public function registerServiceAlias(string $interface, string $implementation): void; } }');
 }
 if (!interface_exists('OCP\\AppFramework\\Bootstrap\\IBootstrap')) {
     eval('namespace OCP\\AppFramework\\Bootstrap { interface IBootstrap {} }');
