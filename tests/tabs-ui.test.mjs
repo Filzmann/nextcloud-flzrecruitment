@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 
 // Tab-Verhalten der dynamisch gerenderten Tablists in js/main.js gegen
-// shared.ui.Tabs (flz_shared-Browser-Bundle 0.4.0, js/shared/tabs.js) inkl.
+// shared.ui.Tabs (flz_shared-Browser-Bundle 0.5.0, js/shared/tabs.js) inkl.
 // refresh() nach jedem Neu-Render. Layout: Haupt-Tablist (#flzrecruitment-tabs)
 // und Einstellungs-Tablist (.flzrecruitment-settings-nav) werden jeweils von
 // einer eigenen shared.ui.Tabs-Instanz in main.js getrieben.
@@ -139,7 +139,7 @@ vm.runInContext(navSource, context, { filename: `${rootPath}/js/modules/settings
 vm.runInContext(tabsSource, context, { filename: `${rootPath}/js/shared/tabs.js` })
 vm.runInContext(source, context, { filename: `${rootPath}/js/main.js` })
 
-assert.equal(typeof window.OCA?.FlzRecruitment?.Shared?.ui?.Tabs, 'function', 'shared.ui.Tabs (Browser-Bundle 0.4.0) fehlt.')
+assert.equal(typeof window.OCA?.FlzRecruitment?.Shared?.ui?.Tabs, 'function', 'shared.ui.Tabs (Browser-Bundle 0.5.0) fehlt.')
 
 async function waitFor(predicate, message) {
     for (let attempt = 0; attempt < 50; attempt++) {
@@ -199,9 +199,10 @@ assert.equal(mainTabs()[2].dataset.flzSharedTabsBound, '1')
 
 // Einstellungs-Tablist: gerendert, gebunden, Initialwahl 'permissions'.
 // (Nach jedem Re-Render wird die Nav neu im Baum gesucht, alte Elemente sind detached.)
-const settingsNav = () => allElements().find((element) => element.className === 'flzrecruitment-settings-nav')
+const settingsNav = () => allElements().find((element) => (element.className || '').split(/\s+/).includes('flzrecruitment-settings-nav'))
 assert.ok(settingsNav(), 'Die Einstellungs-Tablist fehlt.')
 assert.equal(settingsNav().getAttribute('role'), 'tablist')
+assert.ok((settingsNav().className || '').split(/\s+/).includes('flz-tabs'), 'Die Einstellungs-Tablist traegt die flz-tabs-Klasse.')
 const settingsTabs = () => settingsNav().children
 assert.deepEqual(settingsTabs().map((tab) => tab.id), [
     'flzrecruitment-settings-tab-permissions',
@@ -244,4 +245,4 @@ mainTabs()[0].dispatch('keydown', { key: 'ArrowLeft', preventDefault() {} })
 assert.equal(mainTabs()[2].getAttribute('aria-selected'), 'true', 'ArrowLeft wrappt nicht auf den letzten Tab.')
 assert.ok(tabById('flzrecruitment-panel-settings'))
 
-console.log('Filzmann Recruitment tabs UI test passed (shared.ui.Tabs + refresh, Browser-Bundle 0.4.0)')
+console.log('Filzmann Recruitment tabs UI test passed (shared.ui.Tabs + refresh, Browser-Bundle 0.5.0)')

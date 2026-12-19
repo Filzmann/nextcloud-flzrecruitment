@@ -5,6 +5,7 @@ declare(strict_types=1);
 use OCP\Util;
 
 Util::addStyle('flzrecruitment', 'style');
+Util::addScript('flzrecruitment', 'shared/app-shell');
 Util::addScript('flzrecruitment', 'shared/api-client');
 Util::addScript('flzrecruitment', 'modules/api');
 Util::addScript('flzrecruitment', 'shared/overlay');
@@ -24,7 +25,7 @@ if ($_['hasRecruitmentAccess'] ?? false) {
     Util::addScript('flzrecruitment', 'main');
 }
 ?>
-<main id="flzrecruitment-app" class="flzrecruitment-app" aria-labelledby="flzrecruitment-title">
+<main id="flzrecruitment-app" class="flzrecruitment-app flz-app-shell" aria-labelledby="flzrecruitment-title">
 <?php require __DIR__ . '/partials/frontend/header.php'; ?>
 
     <?php if ($_['showMissingAdminGrant'] ?? false): ?>

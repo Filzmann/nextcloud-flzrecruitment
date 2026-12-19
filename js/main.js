@@ -445,7 +445,7 @@
             text: translate('flzrecruitment', 'Hier finden Sie Funktionen, die nur gelegentlich für die Einrichtung und Pflege des Recruitings benötigt werden.'),
         }))
         const navigation = element('div', {
-            className: 'flzrecruitment-settings-nav',
+            className: 'flzrecruitment-settings-nav flz-tabs',
             role: 'tablist',
             'aria-label': translate('flzrecruitment', 'Einstellungsbereiche'),
         })

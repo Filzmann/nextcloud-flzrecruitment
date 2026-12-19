@@ -23,10 +23,13 @@ TestRunner::test('app shell exposes accessible tabs, status and error regions', 
     );
     assertTrue(!str_contains($template, "addScript('orgsuite'") && !str_contains($template, "addStyle('orgsuite'"));
     assertTrue(
-        preg_match('/\.flzrecruitment-app\s*\{[^}]*width:\s*100%/s', $css) === 1,
-        'The app root does not use the full available width',
+        str_contains($template, 'class="flzrecruitment-app flz-app-shell"'),
+        'The app root does not carry the flz-app-shell class (full width, scrolling and focus come from the shared base)',
     );
-    assertTrue(str_contains($css, 'overflow-y: auto'));
+    assertTrue(
+        str_contains($template, "addScript('flzrecruitment', 'shared/app-shell');"),
+        'shared/app-shell is not loaded in the template',
+    );
     assertTrue(str_contains($css, ':focus-visible'));
     assertTrue(str_contains($template, "addScript('flzrecruitment', 'modules/dialog-overlay');"), 'Dialog controller is not loaded before the app UI');
     assertTrue(str_contains($template, "addScript('flzrecruitment', 'modules/application-workbench');"), 'Application workbench model is not loaded before the app UI');
