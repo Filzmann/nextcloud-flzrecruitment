@@ -239,7 +239,9 @@ fehlende verpflichtende Nachweise blockieren die reguläre Freigabe. Details
 stehen im lokalen Skill `work-in-nextcloud-app` (Abschnitt „UI and
 accessibility contract“).
 
-Dokumentierter Referenzstand bei Einführung (2026-12-04): Entwicklungsreferenzstand `HEAD` des Repositories (als Entwicklungsstand gekennzeichnet, nicht als freigegeben), Nextcloud 35.0.3 (lokale DDEV-Runtime).
+Dokumentierter Referenzstand bei Einführung (2026-12-04): kein freigegebener Tag vorhanden; Entwicklungsreferenzstand `1bec088` (HEAD), Nextcloud 35.0.3 (lokale DDEV-Runtime) – als Entwicklungsstand gekennzeichnet, nicht als freigegeben.
+
+Automatisierter semantischer Browser-Smoke (lokales DDEV, synthetischer Testnutzer `flz-smoke`, 2026-12-04, Stand `1bec088`, Nextcloud 35.0.3, synthetische Daten, keine Pixelvergleiche): ACCESS-DENIED – HTTP 403 serverseitig korrekt (Smoke-Nutzer ohne Fachrecht); kein App-Inhalt sichtbar. Flow: `tests/js/browser-ddev-smoke.mjs` über `scripts/browser-ddev-smoke.sh` (Parent).
 
 | Feld | Eintrag |
 |---|---|
@@ -249,11 +251,23 @@ Dokumentierter Referenzstand bei Einführung (2026-12-04): Entwicklungsreferenzs
 | Betroffene Rollen | |
 | Betroffene Kernabläufe | |
 
+Kernabläufe anhand stabiler semantischer Merkmale prüfen: notwendige Aktionen
+auffindbar, Bezeichnungen und Reihenfolge nachvollziehbar, Navigation und
+Kernabläufe erhalten, Berechtigungsgrenzen korrekt; bei relevanter Änderung
+zusätzlich Tastatur/Fokus, responsive Ansicht, Fehlersituationen und fachliche
+Standardwerte. Visuelle Vergleiche nur mit synthetischen Testdaten und nach
+bewusster Prüfung. Ergebnis je Kernablauf dokumentieren (bestanden /
+fehlgeschlagen / nicht geprüft / nicht betroffen mit Begründung); die
+projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
+
 | ID | Kernablauf | Geprüfte semantische Merkmale | Ergebnis | Warum/Beleg/Abweichung |
 |---|---|---|---|---|
 | R1 | Einstieg und Arbeitsübersicht (Bewerbungs-Workbench) | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 | R2 | Statusmail-Entwürfe und Versand | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 | R3 | Zeitlich begrenzter Admin-Vollzugriff (Abschnitt M) | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R4 | Abschnitt D: Interviewvorlagen und Revisionen | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R5 | Abschnitt E: Interviewentwurf, Bubbles und Abschluss | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R6 | Abschnitt F: Vertragsvorbereitung, Vertretungen und Erstbegleitungen | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
 
 ## Abschlussentscheidung
 
