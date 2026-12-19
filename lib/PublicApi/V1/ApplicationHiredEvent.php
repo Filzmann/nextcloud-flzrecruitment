@@ -15,6 +15,8 @@ use OCP\EventDispatcher\Event;
  * ein gültiger No-Op; Consumer dürfen den Provider nicht voraussetzen.
  */
 final class ApplicationHiredEvent extends Event {
+    public const CONTRACT_VERSION = Contract::VERSION;
+
     public function __construct(
         private int $applicationId,
         private string $fromStatus,
@@ -37,6 +39,7 @@ final class ApplicationHiredEvent extends Event {
         }
     }
 
+    public function contractVersion(): string { return self::CONTRACT_VERSION; }
     public function applicationId(): int { return $this->applicationId; }
     public function fromStatus(): string { return $this->fromStatus; }
     public function areaKey(): string { return $this->areaKey; }
