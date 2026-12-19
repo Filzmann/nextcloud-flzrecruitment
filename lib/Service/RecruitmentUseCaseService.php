@@ -348,4 +348,38 @@ final class RecruitmentUseCaseService {
         ]);
         return $saved;
     }
+
+    /**
+     * Demo-Cleanup (DC-01): löscht eine Bewerbung samt abhängiger Verlaufs-,
+     * BQ-, Einstellungs- und Interviewdaten. Wird ausschließlich vom Demo-Pack
+     * für app-eigene synthetische Datensätze verwendet.
+     */
+    public function deleteApplication(int $id): void {
+        $this->repository->deleteApplication($id);
+    }
+
+    /** Demo-Cleanup (DC-01): löscht eine Person. */
+    public function deletePerson(int $id): void {
+        $this->repository->deletePerson($id);
+    }
+
+    /** Demo-Cleanup (DC-01): löscht eine Stelle. */
+    public function deleteJob(int $id): void {
+        $this->repository->deleteJob($id);
+    }
+
+    /** Demo-Cleanup (DC-01): löscht eine Interviewvorlage samt Fragen und Antwort-Bubbles. */
+    public function deleteTemplate(int $id): void {
+        $this->repository->deleteTemplate($id);
+    }
+
+    /** Demo-Cleanup (DC-01): löscht einen BQ-Durchlauf samt Zuordnungen. */
+    public function deleteBasisQualificationRun(int $id): void {
+        $this->repository->deleteBasisQualificationRun($id);
+    }
+
+    /** Demo-Cleanup (DC-01): löscht ein Interview. */
+    public function deleteInterview(int $id): void {
+        $this->repository->deleteInterview($id);
+    }
 }

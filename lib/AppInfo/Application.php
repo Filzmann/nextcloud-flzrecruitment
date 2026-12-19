@@ -13,6 +13,7 @@ use OCA\FlzRecruitment\Contract\DocumentFieldLinkStore;
 use OCA\FlzRecruitment\Contract\OutboundMailTransport;
 use OCA\FlzRecruitment\Contract\StatusMailOutboxStore;
 use OCA\FlzRecruitment\Contract\DocumentReviewStore;
+use OCA\FlzRecruitment\Listener\DemoContentStateChangedListener;
 use OCA\FlzRecruitment\Listener\StandaloneNavigationListener;
 use OCA\FlzRecruitment\Permission\NextcloudRecruitmentPermissionSource;
 use OCA\FlzRecruitment\Permission\RecruitmentPermissionProviderListener;
@@ -23,6 +24,7 @@ use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessMa
 use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManagerPolicy;
 use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
 use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
+use OCA\FlzRecruitment\Vendor\Filzmann\Shared\Event\DemoContentStateChangedEvent;
 use OCA\FlzRecruitment\Permission\RecruitmentPermissionSourceInterface;
 use OCA\FlzRecruitment\Privacy\RecruitmentPrivacyProviderListener;
 use OCA\FlzRecruitment\Privacy\RecruitmentProcessingMetadataProviderListener;
@@ -80,6 +82,9 @@ final class Application extends App implements IBootstrap {
             );
         });
         $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
+
+        // Gemeinsamer Demo-Content-Vertrag V1 (DC-01): zentraler Aktiv-/Deaktivierungs-Status wird app-eigen abgebildet.
+        $context->registerEventListener(DemoContentStateChangedEvent::class, DemoContentStateChangedListener::class);
 
         // Event-Listener nur registrieren, wenn die Event-Klassen existieren (Provider-Apps kontrolliert fehlen koennen)
         if (class_exists(RegisterPersonalDataProvidersEvent::class)) {

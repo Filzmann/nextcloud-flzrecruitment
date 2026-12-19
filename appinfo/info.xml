@@ -26,6 +26,7 @@ Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Dat
     </background-jobs>
     <commands>
         <command>OCA\FlzRecruitment\Command\SeedDemoCommand</command>
+        <command>OCA\FlzRecruitment\Command\CleanupDemoCommand</command>
         <command>OCA\FlzRecruitment\Command\SeedInboxCommand</command>
     </commands>
     <settings>

@@ -265,6 +265,68 @@ final class RecruitmentDemoDataService {
         ];
     }
 
+    /**
+     * Entfernt ausschließlich die synthetischen Demo-Datensätze dieser App.
+     * Erkennung ausschließlich über die eigenen Demo-Marker (E-Mail-Domain @demo.invalid,
+     * Stellen-Schlüssel mit Präfix 'demo-', Vorlagen-Suffix '(Demo)', BQ-Durchlauf mit festem
+     * Demo-Zeitraum); Fremddaten bleiben unberührt. Idempotent.
+     *
+     * @return array{jobs:int,people:int,applications:int,basisQualifications:int,templates:int,interviews:int}
+     */
+    public function cleanup(): array {
+        $overview = $this->useCases->overview();
+
+        $demoPersonIds = [];
+        foreach ($overview['people'] as $person) {
+            if (str_ends_with((string)$person['email'], '@demo.invalid')) $demoPersonIds[] = (int)$person['id'];
+        }
+        $demoJobIds = [];
+        foreach ($overview['jobs'] as $job) {
+            if (str_starts_with((string)($job['assignmentKey'] ?? ''), 'demo-')) $demoJobIds[] = (int)$job['id'];
+        }
+        $demoApplicationIds = [];
+        foreach ($overview['applications'] as $application) {
+            if (in_array((int)$application['personId'], $demoPersonIds, true)) $demoApplicationIds[] = (int)$application['id'];
+        }
+
+        $interviews = 0;
+        foreach ($demoApplicationIds as $applicationId) {
+            foreach ($this->useCases->applicationDetail($applicationId)['interviews'] as $interview) {
+                $this->useCases->deleteInterview((int)$interview['id']);
+                $interviews++;
+            }
+            $this->useCases->deleteApplication($applicationId);
+        }
+
+        $runs = 0;
+        foreach ($this->useCases->basisQualificationRuns() as $run) {
+            if ((string)$run['startsOn'] === '2026-09-07' && (string)$run['endsOn'] === '2026-09-18') {
+                $this->useCases->deleteBasisQualificationRun((int)$run['id']);
+                $runs++;
+            }
+        }
+
+        foreach ($demoPersonIds as $personId) $this->useCases->deletePerson($personId);
+        foreach ($demoJobIds as $jobId) $this->useCases->deleteJob($jobId);
+
+        $templates = 0;
+        foreach ($overview['templates'] as $template) {
+            if (str_ends_with((string)$template['name'], '(Demo)')) {
+                $this->useCases->deleteTemplate((int)$template['id']);
+                $templates++;
+            }
+        }
+
+        return [
+            'jobs' => count($demoJobIds),
+            'people' => count($demoPersonIds),
+            'applications' => count($demoApplicationIds),
+            'basisQualifications' => $runs,
+            'templates' => $templates,
+            'interviews' => $interviews,
+        ];
+    }
+
     /** @param array{internalTitle:string,publicTitle:string,assignmentKey:string,bq:bool,professionCategory:string} $fixture */
     private function ensureJob(array $fixture): int {
         foreach ($this->useCases->overview()['jobs'] as $job) {
