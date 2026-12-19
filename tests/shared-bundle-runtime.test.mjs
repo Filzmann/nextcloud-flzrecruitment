@@ -28,8 +28,12 @@ for (const file of ['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs
 
 const shared = context.window.OCA?.FlzRecruitment?.Shared
 const lock = JSON.parse(readFileSync(`${rootPath}/js/shared/flz-shared.lock.json`, 'utf8'))
+// Kanonische Quelle fuer Name, Version und Digest des Browser-Pakets ist der gebündelte Vendor-Lock.
+const vendorLock = JSON.parse(readFileSync(`${rootPath}/vendor/flz-shared/flz-shared.lock.json`, 'utf8'))
 assert.strictEqual(lock.packages.browser.name, '@filzmann/shared-browser')
-assert.strictEqual(lock.packages.browser.version, '0.4.0', 'Der Bundle-Vertrag bleibt @filzmann/shared-browser 0.4.0 (inkl. tabs.js).')
+assert.strictEqual(lock.packages.browser.name, vendorLock.packages.browser.name, 'Browser-Paketname muss mit dem Vendor-Lock uebereinstimmen.')
+assert.strictEqual(lock.packages.browser.version, vendorLock.packages.browser.version, 'Browser-Paketversion muss mit dem Vendor-Lock uebereinstimmen.')
+assert.strictEqual(lock.packages.browser.sha256, vendorLock.packages.browser.sha256, 'Browser-Quelldigest muss mit dem Vendor-Lock uebereinstimmen.')
 assert.ok(shared?.api?.ApiClient, 'ApiClient fehlt im Bundle.')
 assert.ok(shared?.models?.Model, 'Model fehlt im Bundle.')
 assert.ok(shared?.repositories?.Repository, 'Repository fehlt im Bundle.')

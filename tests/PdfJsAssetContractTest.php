@@ -126,6 +126,9 @@ TestRunner::test('shared pdfjs-loader consumes the pinned app-local PDF.js bundl
     assertTrue(!str_contains($loader, '__APP_ID__') && !str_contains($loader, '__APP_NAMESPACE__'), 'Bundle placeholders must be replaced');
 
     $lock = json_decode((string)file_get_contents($appRoot . '/js/shared/flz-shared.lock.json'), true, 512, JSON_THROW_ON_ERROR);
-    assertSame('0.4.0', $lock['packages']['browser']['version'] ?? null, 'The browser bundle lock must pin @filzmann/shared-browser 0.4.0 (with pdfjs-loader and tabs.js)');
+    // Kanonische Quelle fuer das Browser-Paket ist der gebündelte Vendor-Lock.
+    $vendorLock = json_decode((string)file_get_contents($appRoot . '/vendor/flz-shared/flz-shared.lock.json'), true, 512, JSON_THROW_ON_ERROR);
+    assertSame($vendorLock['packages']['browser']['version'] ?? null, $lock['packages']['browser']['version'] ?? null, 'The browser bundle lock must match the vendor lock @filzmann/shared-browser version (with pdfjs-loader and tabs.js)');
+    assertSame($vendorLock['packages']['browser']['sha256'] ?? null, $lock['packages']['browser']['sha256'] ?? null, 'The browser bundle lock must match the vendor lock source digest');
     assertSame('window.OCA.FlzRecruitment.Shared', $lock['browser_global'] ?? null, 'The browser bundle global changed');
 });

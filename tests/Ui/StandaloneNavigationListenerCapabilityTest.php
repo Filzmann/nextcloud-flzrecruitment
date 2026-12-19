@@ -88,8 +88,10 @@ if (!is_file($lockFile)) {
     throw new \RuntimeException('Vendor-Bundle vendor/flz-shared fehlt.');
 }
 $lock = json_decode((string)file_get_contents($lockFile), true, 512, JSON_THROW_ON_ERROR);
-if (($lock['packages']['php']['version'] ?? null) !== '0.5.0') {
-    throw new \RuntimeException('Vendor-Bundle muss flz_shared PHP-Runtime 0.5.0 sein.');
+if (($lock['packages']['php']['name'] ?? null) !== 'filzmann/shared-runtime'
+    || !is_string($lock['packages']['php']['version'] ?? null)
+    || preg_match('/^\d+\.\d+\.\d+$/', $lock['packages']['php']['version']) !== 1) {
+    throw new \RuntimeException('Vendor-Bundle muss das flz_shared PHP-Runtime-Paket (semver) locken.');
 }
 if (($lock['app_id'] ?? null) !== 'flzrecruitment'
     || ($lock['app_namespace'] ?? null) !== 'FlzRecruitment'

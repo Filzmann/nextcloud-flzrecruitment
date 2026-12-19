@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { runInNewContext } from 'node:vm'
 import { fileURLToPath } from 'node:url'
 
@@ -8,6 +9,10 @@ const filename = fileURLToPath(new URL('../js/admin-access.js', import.meta.url)
 const source = readFileSync(filename, 'utf8')
 const composedTemplate = () => { const index = readFileSync(new URL('../templates/index.php', import.meta.url), 'utf8'); return index.replace(/require __DIR__ \. '(\/partials\/[^']+\.php)';/g, (_, p) => readFileSync(new URL('../templates' + p, import.meta.url), 'utf8')) }
 const template = composedTemplate()
+// Das Admin-Access-Overlay wird als shared UI-Element (flz_shared) serverseitig gerendert;
+// die Overlay-internen Marker werden am gerenderten Partial geprueft.
+const appRoot = fileURLToPath(new URL('..', import.meta.url))
+const overlayHtml = execFileSync('php', ['-r', 'require $argv[1] . "/vendor/flz-shared/php/vendor/autoload.php"; $_["showMissingAdminGrant"] = true; $_["canManageAdminAccess"] = true; ob_start(); require $argv[1] . "/templates/partials/frontend/admin-access-overlay.php"; echo ob_get_clean();', appRoot], { encoding: 'utf8' })
 const style = readFileSync(new URL('../css/style.css', import.meta.url), 'utf8')
 const element = () => ({ children: [], dataset: {}, disabled: false, hidden: false, textContent: '', attributes: {}, focused: false, listeners: {}, append(child) { this.children.push(child) }, addEventListener(type, callback) { (this.listeners[type] = this.listeners[type] || []).push(callback) }, setAttribute(name, value) { this.attributes[name] = String(value) }, getAttribute(name) { return name in this.attributes ? this.attributes[name] : null }, focus() { this.focused = true }, replaceChildren() { this.children = [] } })
 const form = element()
@@ -59,10 +64,11 @@ if (overlay.hidden !== true) throw new Error('Schließen-Button schließt nicht.
 await fire(trigger, 'click', { target: trigger })
 await fire(overlay, 'click', { target: overlay })
 if (overlay.hidden !== true) throw new Error('Backdrop-Klick schließt nicht.')
-for (const contract of ['id="recr-admin-access-overlay"', 'role="dialog"', 'aria-modal="true"', 'id="recr-admin-grant-warning"', 'aria-haspopup="dialog"', 'aria-controls="recr-admin-access-overlay"', 'Datenschutzbeauftragte']) if (!template.includes(contract)) throw new Error(`Overlay für fehlenden Admin-Vollzugriff fehlt: ${contract}`)
-if (template.includes('<details class="recr-admin-grant-warning"') || template.includes('href="#recr-full-access"')) throw new Error('Warn-Icon/Verweis ist noch als details-Element bzw. Anchor umgesetzt.')
+for (const contract of ['id="recr-admin-access-overlay"', 'class="flz-shared-overlay"', 'role="dialog"', 'aria-modal="true"', 'Datenschutzbeauftragte']) if (!overlayHtml.includes(contract)) throw new Error(`Overlay für fehlenden Admin-Vollzugriff fehlt im gerenderten Partial: ${contract}`)
+for (const contract of ['id="recr-admin-grant-warning"', 'aria-haspopup="dialog"', 'aria-controls="recr-admin-access-overlay"']) if (!template.includes(contract)) throw new Error(`Warn-Trigger fehlt in der Vorlage: ${contract}`)
+if (template.includes('<details class="recr-admin-grant-warning"') || template.includes('href="#recr-full-access"') || overlayHtml.includes('href="#recr-full-access"')) throw new Error('Warn-Icon/Verweis ist noch als details-Element bzw. Anchor umgesetzt.')
 const bundleOverlay = readFileSync(new URL('../js/shared/overlay.js', import.meta.url), 'utf8')
-for (const contract of ['class="flz-shared-warn-trigger"', 'class="flz-shared-overlay"', "addScript('flzrecruitment', 'shared/overlay')"]) if (!template.includes(contract)) throw new Error(`Geteilte Overlay-Klassen/Registrierung fehlen in der Vorlage: ${contract}`)
+for (const contract of ['class="flz-shared-warn-trigger"', "addScript('flzrecruitment', 'shared/overlay')"]) if (!template.includes(contract)) throw new Error(`Geteilte Overlay-Klassen/Registrierung fehlen in der Vorlage: ${contract}`)
 if (!bundleOverlay.includes('.flz-shared-warn-trigger') || !bundleOverlay.includes('.flz-shared-overlay')) throw new Error('Warn-Icon und Overlay werden nicht mehr durch das geteilte Bundle gestaltet.')
 
 console.log('Filzmann Recruitment admin access UI tests passed')
