@@ -16,6 +16,7 @@ echo \OCA\FlzRecruitment\Vendor\Filzmann\Shared\Ui\AdminAccessOverlay::render([
     'field_enabled_label' => 'Vollzugriff für diesen Zeitraum aktivieren',
     'submit_label' => 'Freigabe aktivieren',
     'button_class' => 'primary',
+    'status_class' => 'flzrecruitment-admin-status',
     'table_wrap_class' => 'flzrecruitment-table-scroll',
     'table_wrap_extra_attrs' => ' tabindex="0" role="region" aria-label="Protokollierte Admin-Vollzugriffszeiträume"',
     'table_class' => '',
