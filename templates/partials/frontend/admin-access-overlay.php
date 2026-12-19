@@ -5,7 +5,6 @@ echo \OCA\FlzRecruitment\Vendor\Filzmann\Shared\Ui\AdminAccessOverlay::render([
     'id_prefix' => 'recr',
     'title' => 'Zeitlich begrenzter Admin-Vollzugriff',
     'close_label' => 'Schließen',
-    'close_icon' => '×',
     'warning_html' => '<p><strong>Kein fachlicher Admin-Vollzugriff.</strong></p><p>Native Nextcloud-Administration erteilt keinen fachlichen Vollzugriff. Es fehlt eine aktive app-lokale Freigabe.</p><p>Freigaben können Mitglieder des Personalreferats oder der Gruppe Datenschutzbeauftragte erteilen oder widerrufen, höchstens für 24 Stunden.</p>',
     'section_class' => 'flzrecruitment-admin-card flzrecruitment-access-card',
     'manage_heading' => 'Freigabesteuerung',
