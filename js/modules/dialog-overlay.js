@@ -4,6 +4,7 @@
     function createController(dialog, trigger) {
         dialog.removeAttribute('open')
         const open = () => {
+            if (dialog.open) return // bereits offen: erneutes showModal() wirft sonst InvalidStateError
             if (typeof dialog.showModal === 'function') dialog.showModal()
             else dialog.setAttribute('open', '')
             dialog.querySelector?.('input:not([type="hidden"]), select, textarea, button')?.focus()

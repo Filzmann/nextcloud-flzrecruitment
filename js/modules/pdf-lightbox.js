@@ -232,7 +232,7 @@
             render().catch(report)
         })
 
-        dialog.showModal()
+        if (!dialog.open) dialog.showModal()
         closeButton.focus()
         const ready = (async () => {
             try {
