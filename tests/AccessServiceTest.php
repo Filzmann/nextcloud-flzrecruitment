@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-namespace OCA\LocalBase\AppInfo { final class Application { public const APP_ID = 'localbase'; } }
 namespace OCA\FlzRecruitment\AppInfo { final class Application { public const APP_ID = 'flzrecruitment'; } }
 namespace OCA\FlzRecruitment\Service { final class TemporaryAdminAccessChecker implements \OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker { public function __construct(private bool $active = false) {} public function hasActiveGrant(string $uid): bool { return $this->active; } } }
 
