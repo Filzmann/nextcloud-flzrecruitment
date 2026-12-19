@@ -6,6 +6,7 @@ use OCP\Util;
 
 Util::addStyle('flzrecruitment', 'style');
 Util::addScript('flzrecruitment', 'shared/app-shell');
+Util::addScript('flzrecruitment', 'shared/components');
 Util::addScript('flzrecruitment', 'shared/api-client');
 Util::addScript('flzrecruitment', 'modules/api');
 Util::addScript('flzrecruitment', 'shared/overlay');

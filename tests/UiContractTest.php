@@ -30,6 +30,12 @@ TestRunner::test('app shell exposes accessible tabs, status and error regions', 
         str_contains($template, "addScript('flzrecruitment', 'shared/app-shell');"),
         'shared/app-shell is not loaded in the template',
     );
+    assertTrue(
+        str_contains($template, "addScript('flzrecruitment', 'shared/app-shell');\nUtil::addScript('flzrecruitment', 'shared/components');")
+        || str_contains($template, "addScript('flzrecruitment', 'shared/app-shell');\n\OCP\\Util::addScript('flzrecruitment', 'shared/components');")
+        || preg_match("/addScript\('flzrecruitment', 'shared\/app-shell'\);\s*\n\s*(?:\\\\OCP\\\\)?Util::addScript\('flzrecruitment', 'shared\/components'\);/", $template) === 1,
+        'shared/components is not registered directly after shared/app-shell',
+    );
     assertTrue(str_contains($css, ':focus-visible'));
     assertTrue(str_contains($template, "addScript('flzrecruitment', 'modules/dialog-overlay');"), 'Dialog controller is not loaded before the app UI');
     assertTrue(str_contains($template, "addScript('flzrecruitment', 'modules/application-workbench');"), 'Application workbench model is not loaded before the app UI');
