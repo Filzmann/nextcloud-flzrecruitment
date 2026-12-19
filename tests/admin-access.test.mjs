@@ -6,7 +6,8 @@ const overlayFilename = fileURLToPath(new URL('../js/shared/overlay.js', import.
 const overlaySource = readFileSync(overlayFilename, 'utf8')
 const filename = fileURLToPath(new URL('../js/admin-access.js', import.meta.url))
 const source = readFileSync(filename, 'utf8')
-const template = readFileSync(new URL('../templates/index.php', import.meta.url), 'utf8')
+const composedTemplate = () => { const index = readFileSync(new URL('../templates/index.php', import.meta.url), 'utf8'); return index.replace(/require __DIR__ \. '(\/partials\/[^']+\.php)';/g, (_, p) => readFileSync(new URL('../templates' + p, import.meta.url), 'utf8')) }
+const template = composedTemplate()
 const style = readFileSync(new URL('../css/style.css', import.meta.url), 'utf8')
 const element = () => ({ children: [], dataset: {}, disabled: false, hidden: false, textContent: '', attributes: {}, focused: false, listeners: {}, append(child) { this.children.push(child) }, addEventListener(type, callback) { (this.listeners[type] = this.listeners[type] || []).push(callback) }, setAttribute(name, value) { this.attributes[name] = String(value) }, getAttribute(name) { return name in this.attributes ? this.attributes[name] : null }, focus() { this.focused = true }, replaceChildren() { this.children = [] } })
 const form = element()

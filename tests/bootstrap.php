@@ -10,6 +10,7 @@ namespace {
     if (is_file($appRoot . '/vendor/flz-shared/php/vendor/autoload.php')) {
         require_once $appRoot . '/vendor/flz-shared/php/vendor/autoload.php';
     }
+    require_once $appRoot . '/tests/Support/template_source.php';
     spl_autoload_register(static function (string $class) use ($workspaceRoot, $appRoot): void {
         foreach ([
             'OCA\\FlzRecruitment\\' => $appRoot . '/lib/',

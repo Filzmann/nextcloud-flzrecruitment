@@ -11,7 +11,7 @@ TestRunner::test('technical app identity is consistently flzrecruitment', static
     $info = file_get_contents($root . '/appinfo/info.xml');
     $application = file_get_contents($root . '/lib/AppInfo/Application.php');
     $listener = @file_get_contents($root . '/lib/Listener/StandaloneNavigationListener.php');
-    $template = file_get_contents($root . '/templates/index.php');
+    $template = flzrecruitment_template_source($root);
     $api = file_get_contents($root . '/js/modules/api.js');
     $access = file_get_contents($root . '/lib/Service/RecruitmentAccessService.php');
     $organizationAdapter = file_get_contents($root . '/lib/Organization/OrganizationSnapshotService.php');

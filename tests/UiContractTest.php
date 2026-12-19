@@ -7,7 +7,7 @@ use RecruitmentTests\TestRunner;
 use function RecruitmentTests\assertTrue;
 
 TestRunner::test('app shell exposes accessible tabs, status and error regions', static function (): void {
-    $template = file_get_contents(dirname(__DIR__) . '/templates/index.php');
+    $template = flzrecruitment_template_source(dirname(__DIR__));
     $css = file_get_contents(dirname(__DIR__) . '/css/style.css');
     $main = file_get_contents(dirname(__DIR__) . '/js/main.js');
     if ($template === false || $css === false || $main === false) {
