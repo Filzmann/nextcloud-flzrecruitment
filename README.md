@@ -4,13 +4,12 @@
 
 - Nextcloud 33 bis 35
 - PHP 8.3 oder neuer innerhalb des von Nextcloud 33 bis 35 unterstützten Bereichs
-- Laufzeitbasis: `localbase` und `flz_organization`; `orgsuite` ist ab zwei FLZ-Fachprodukten optional aktiv
+- Laufzeitbasis: `flz_organization`; `orgsuite` ist ab zwei FLZ-Fachprodukten optional aktiv
 - App-ID und Installationsordner: `flzrecruitment`
 
-Für Entwicklung und Staging müssen `localbase` und `flz_organization`
-aktiviert sein. Das Produktbundle `flz-product-flzrecruitment-<release>.tar.gz`
-darf erst wieder ausgeliefert werden, wenn sein Installer beide Laufzeit-Apps
-prüft und installiert; der heutige Installer deckt nur LocalBase ab.
+Für Entwicklung und Staging muss `flz_organization` aktiviert sein. Das
+Produktbundle `flz-product-flzrecruitment-<release>.tar.gz` darf erst wieder
+ausgeliefert werden, wenn sein Installer die Laufzeit-App prüft und installiert.
 
 `flzrecruitment` ist eine eigenständige Nextcloud-App für einen strukturierten,
 nachvollziehbaren Bewerbungsprozess. Der vorhandene vertikale Ausschnitt
@@ -122,7 +121,7 @@ ersetzt OrgSuite den einzelnen Nextcloud-Einstieg durch das gemeinsame FLZ-Menü
 
 - **Menü**: Ohne aktive OrgSuite registriert die App ihren eigenen Hauptnavigationseintrag „Recruitment“ (id/app `flzrecruitment`, Order 84, Route `flzrecruitment.page.index`); bei aktiver OrgSuite entscheidet der öffentliche `SuiteMenuCapability`-Vertrag (verbindliche Fallback-Regel Simon 2026-12-01: eigener Eintrag auch bei `menu_enabled === false` oder wenn `flzrecruitment` in `menu_apps.flz` fehlt). Die Consumer-Regel liegt zentral im Kategorie-A-Modul `SuiteNavigation` aus dem app-lokalen Vendor-Bundle `flz_shared` 0.5.0 (`SuiteMenuReader` auf der öffentlichen `OCP\Capabilities\ICapabilitiesManager`-API); private Nextcloud-APIs werden nicht verwendet. Navigation erteilt keine Rechte.
 Filzmann Recruitment ist Bestandteil des vollständigen Filzmann Nextcloud Plugins-Pakets und wird
-zusätzlich als eigenes Produktpaket mit LocalBase, `flz_organization` und
+zusätzlich als eigenes Produktpaket mit `flz_organization` und
 OrgSuite gebaut.
 
 ## Lokale Entwicklung

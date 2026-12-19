@@ -94,7 +94,7 @@ Bewerbermanagement orientierten Prozess innerhalb der Filzmann Nextcloud Plugins
 ## Architektur, Rechte und Datenschutz
 
 - Filzmann Recruitment bezieht seine Standalone-Navigation und seine
-  OrgSuite-Menüposition aus dem versionierten LocalBase-Produktkatalog. Der
+  OrgSuite-Menüposition aus dem versionierten OrgSuite-Produktkatalog (`flz-product-catalog.json`). Der
   wirkungslose OrgSuite-Host lädt keine fremden Assets direkt; sichtbare
   Navigation erteilt keine Fachberechtigung.
 - Native Nextcloud-Administration erteilt keinen fachlichen Recruitment-Vollzugriff. Er setzt pro Administrationskonto eine aktive, app-lokale Freigabe von höchstens 24 Stunden voraus; Beginn, geplantes Ende und Widerruf bleiben historisch protokolliert. Mitglieder der Organigrammrolle `staff_hr` und der nativen Gruppe `Datenschutzbeauftragte` lesen die Historie und erteilen oder widerrufen Freigaben in der Recruitment-Fachoberfläche.
@@ -106,7 +106,7 @@ Bewerbermanagement orientierten Prozess innerhalb der Filzmann Nextcloud Plugins
   geprüft. Der Organisationssnapshot wird ausschließlich lazy über den
   öffentlichen Vertrag `OCA\\FlzOrganization\\PublicApi\\V1` konsumiert;
   Recruitment greift weder auf interne Provider-Services noch auf deren
-  AppConfig zu. LocalBase ist keine zweite Organisationsquelle. Der native
+  AppConfig zu. Der native
   Adminstatus allein genügt nicht. Ein fehlender,
   deaktivierter, inkompatibler, ungültiger oder nicht verfügbarer Provider
   erteilt keine organisationsabgeleiteten Rechte. Davon unabhängige aktive
@@ -204,19 +204,6 @@ die explizite Freigabe durch Simon.
 - `AGENTS.md` enthält ausschließlich verbindliche Arbeits-, Sicherheits-,
   Architektur- und Prüfregeln. Zusätzliche Dokumente werden in `README.md`
   mit eindeutiger Zuständigkeit eingeordnet.
-
-## Bedienungsbeständigkeit
-
-„Was funktioniert, darf bleiben“ (verbindlich ab 2026-12-04): Bewährte
-Navigation, Bezeichnungen, Position und Reihenfolge häufig benutzter
-Bedienelemente, Symbole, semantische Farben, Standardwerte und Interaktionen
-bleiben erhalten; sichtbare Änderungen brauchen einen konkreten Nutzen und
-erfolgen als kleinste wirksame Änderung. Die vollständige Regel steht im
-lokalen Skill `work-in-nextcloud-app` (Abschnitt „UI and accessibility
-contract“). Das Release-Gate „Bedienungsregression“ ist in
-`docs/manual-acceptance.md` verankert; wesentliche geplante Änderungen am
-erlernten Bedienablauf benötigen vor regulärer Umsetzung bzw. Veröffentlichung
-die explizite Freigabe durch Simon.
 
 ## Parent-Governance-Vertrag: 2
 
