@@ -94,6 +94,11 @@
   UIDVALIDITY-Rescan, Import über die bestehende validierende
   `MailInboxService`-Grenze. Admin-Routen nur für native Nextcloud-Admins,
   CSRF-geschützt. Processing-Katalog um Zugangsdaten und Abrufzustände ergänzt.
+- Sicherheitskorrektur: Die lokale PDF-Textextraktion legt Ein- und Ausgabe
+  vor dem Prozessstart mit Modus 0600 in einem privaten 0700-Verzeichnis an.
+  Damit hängt die Vertraulichkeit extrahierter Bewerbungsdaten nicht mehr von
+  einer restriktiven Prozess-Umask ab; Erfolg und Fehlerpfade entfernen die
+  temporären Dateien samt Arbeitsverzeichnis.
 
 - Die interne Selbstauskunft leitet Retention und Zugriffskategorien je
   Datenklasse aus dem kanonischen Processing-Katalog ab. Sie unterscheidet

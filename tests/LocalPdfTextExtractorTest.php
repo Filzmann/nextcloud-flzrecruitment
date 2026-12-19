@@ -48,8 +48,37 @@ TestRunner::test('pdftotext is discovered through PATH and temporary files are r
         $arguments = json_decode((string)file_get_contents($marker), true, 512, JSON_THROW_ON_ERROR);
         assertTrue(!is_file($arguments[4]), 'Die temporäre PDF-Eingabe muss nach Erfolg gelöscht sein.');
         assertTrue(!is_file($arguments[5]), 'Die temporäre Textausgabe muss nach Erfolg gelöscht sein.');
+        assertTrue(!is_dir(dirname($arguments[4])), 'Das private Arbeitsverzeichnis muss nach Erfolg gelöscht sein.');
     } finally {
         putenv($previousPath === false ? 'PATH' : 'PATH=' . $previousPath);
+        if (is_file($marker)) unlink($marker);
+        removePdfExtractorFixture($fixture);
+    }
+});
+
+TestRunner::test('PDF extraction keeps temporary content private and removes failed output', static function (): void {
+    $marker = sys_get_temp_dir() . '/flzrecruitment-extractor-permissions-' . bin2hex(random_bytes(8));
+    $fixture = pdfExtractorFixture(
+        '$input = $argv[4]; $output = $argv[5];' . "\n"
+        . '$before = ["input" => fileperms($input) & 0777, "directory" => fileperms(dirname($input)) & 0777, "outputPrepared" => is_file($output), "outputBefore" => is_file($output) ? fileperms($output) & 0777 : null];' . "\n"
+        . 'file_put_contents($output, "synthetic private extraction"); clearstatcache();' . "\n"
+        . '$before["outputAfter"] = fileperms($output) & 0777; $before["paths"] = [$input, $output];' . "\n"
+        . 'file_put_contents(' . var_export($marker, true) . ', json_encode($before)); exit(1);' . "\n",
+    );
+    $previousUmask = umask(0022);
+    try {
+        $extractor = new LocalPdfTextExtractor($fixture['executable']);
+        assertSame('', $extractor->extract("%PDF-1.4\nsynthetic"));
+        $observed = json_decode((string)file_get_contents($marker), true, 512, JSON_THROW_ON_ERROR);
+        assertSame(0700, $observed['directory'], 'PDF extraction must use a private working directory.');
+        assertSame(0600, $observed['input'], 'The PDF input must be owner-only.');
+        assertSame(true, $observed['outputPrepared'], 'The output must exist with restricted permissions before starting the engine.');
+        assertSame(0600, $observed['outputBefore'], 'The prepared text output must be owner-only.');
+        assertSame(0600, $observed['outputAfter'], 'Engine output must remain owner-only.');
+        foreach ($observed['paths'] as $path) assertTrue(!file_exists($path), 'Failed extraction must remove temporary content.');
+        assertTrue(!is_dir(dirname($observed['paths'][0])), 'Failed extraction must remove its private working directory.');
+    } finally {
+        umask($previousUmask);
         if (is_file($marker)) unlink($marker);
         removePdfExtractorFixture($fixture);
     }
