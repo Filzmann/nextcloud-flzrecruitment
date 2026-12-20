@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-namespace OCA\LocalBase\AppInfo { final class Application { public const APP_ID = 'localbase'; } }
 
 namespace {
     use OCA\FlzRecruitment\Exception\ValidationException;

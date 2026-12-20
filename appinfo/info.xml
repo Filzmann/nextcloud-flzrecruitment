@@ -3,11 +3,16 @@
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <id>flzrecruitment</id>
     <name>Filzmann Recruitment</name>
-    <summary>Bewerbungsmanagement – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.</summary>
+    <summary>Bewerbungsmanagement – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.</summary>    <description lang="de">Strukturierter, nachvollziehbarer Bewerbungsprozess: Stellen, Bewerbungen, Interviewvorlagen, Status, Vertragsstammdaten.
+
+**Funktionen**
+- Karten- und Tabellenansicht der Bewerbungen
+- Laufzeitbasis flz_organization (V1); meldet Neueinstellungen via ApplicationHiredEvent (V1)</description>
+
     <description>Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.
 
 Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.</description>
-    <version>0.11.0-rc.20</version>
+    <version>0.11.0-rc.21</version>
     <licence>agpl</licence>
     <author>Filzmann Software</author>
     <namespace>FlzRecruitment</namespace>
@@ -26,6 +31,7 @@ Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Dat
     </background-jobs>
     <commands>
         <command>OCA\FlzRecruitment\Command\SeedDemoCommand</command>
+        <command>OCA\FlzRecruitment\Command\CleanupDemoCommand</command>
         <command>OCA\FlzRecruitment\Command\SeedInboxCommand</command>
     </commands>
     <settings>

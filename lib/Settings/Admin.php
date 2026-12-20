@@ -6,6 +6,7 @@ namespace OCA\FlzRecruitment\Settings;
 
 use OCA\FlzRecruitment\AppInfo\Application;
 use OCA\FlzRecruitment\Service\InboundMailboxSettingsService;
+use OCA\FlzRecruitment\Service\RecruitmentDemoPackService;
 use OCA\FlzRecruitment\Service\ResumeExtractionSettingsService;
 use OCA\FlzRecruitment\Service\StatusMailSettingsService;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -17,6 +18,7 @@ final class Admin implements ISettings {
         private StatusMailSettingsService $mailSettings,
         private ResumeExtractionSettingsService $resumeExtractionSettings,
         private InboundMailboxSettingsService $inboundMailboxes,
+        private RecruitmentDemoPackService $demoPack,
     ) {}
 
     public function getForm(): TemplateResponse {
@@ -24,6 +26,7 @@ final class Admin implements ISettings {
             'mailSettings' => $this->mailSettings->settings(),
             'resumeExtractionSettings' => $this->resumeExtractionSettings->settings(),
             'inboundMailboxes' => $this->inboundMailboxes->list(),
+            'demoActive' => $this->demoPack->isActive(),
         ]);
     }
 

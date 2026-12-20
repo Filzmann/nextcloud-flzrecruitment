@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- DC-01 Demo-Content (2026-12-19, TDD): Neues Demo-Pack `flzrecruitment-demo` (`RecruitmentDemoPackService` implementiert `DemoContentPackInterface` aus dem neu gerollten flz_shared-Vendor-Bundle 0.9.3). `install()` provisioniert das Demokonto `flz-demo-recruiting-hr` (Gruppe `flz-demo-recruiting`) über `DemoAccountProvisioningService` in der gemeinsamen Suite-Registry und spielt den bestehenden synthetischen Demodatensatz ein; `cleanup()` entfernt ausschließlich app-eigene Demo-Daten (Marker: `@demo.invalid`, `demo-`-Stellen-Schlüssel, `(Demo)`-Vorlagen, fester BQ-Demodurchlauf) plus die registrierten Demokonten — idempotent, Fremddaten unberührt. Demo-Daten erreichen nie den Status `hired` (ZM-07: read-only-Vertrag an `bq_hiring_event_inbox` bleibt unberührt). Admin-Auslöser: `DemoAdminController` (serverseitiger Admin-Check, CSRF, `confirmed===true` sonst 400/403) mit Routen `POST /api/admin/demo-pack/install|cleanup`, occ `flzrecruitment:demo:seed`/`flzrecruitment:demo:cleanup`, `DemoContentStateChangedListener` (setActive 1:1 auf AppConfig `demo_content_active`), Demo-Sektion in der Admin-Oberfläche (Status + aria-live + bestätigungspflichtige Buttons). Neue Löschmethoden in `RecruitmentRepository`/`RecruitmentUseCaseService` (transaktional, gebundene Parameter). Tests: `DemoPackContractTest`, `RecruitmentDemoPackServiceTest` (inkl. Fremddaten-sicher + Preflight-Abweisung), `DemoAdminControllerTest` (403/400/200/500), `DemoContentStateChangedListenerTest`, `DemoDataServiceTest` (Cleanup + ZM-07), `DemoCommandContractTest`, `admin-demo.test.mjs` — `php tests/run.php` und `node tests/run-js.mjs` grün.
+
 - RECR-POOL-ACTIVATION (Teilumsetzung 2026-12-08, TDD): Widerruf löscht Pooleintrag, Matches und personenbezogenen Einwilligungsnachweis vollständig (`CandidatePoolStore::deleteCandidatePoolEntry`, transaktional in `RecruitmentRepository`); nach Ablauf gilt eine 10-tägige Erneuerungs-Sperrfrist ohne Matching/Kontakt (`CandidatePoolService::LOCK_DAYS`, `deleteLockedExpiredEntries` im Maintenance-Job), Erneuerung während der Sperrfrist reaktiviert; Friständerung rechnet `expiresAt` aktiver Einträge ab dem ursprünglichen Einwilligungszeitpunkt neu (`recalculateActiveExpiries`, wird beim Settings-Save ausgeführt); Reminder-Default 14 Tage; Settings-Pflege nur noch durch Gruppe „Datenschutzbeauftragte“ (`requirePrivacyOfficer`). Tests: `CandidatePoolServiceTest` (7 Fälle inkl. Deny/Nicht-in-Sperrfrist/Doppel-Widerruf), `CandidatePoolSettingsServiceTest`, `ApiControllerExecutionTest` (DPO-Gate 403/200) — volle PHP-Suite grün.
 
 - Store-Release 0.11.0-rc.20 live (2026-12-08): Zertifikats-PR #1552 gemerged, App registriert (HTTP 201), signierter Kandidat `nc35-rc20261208-01` (SHA-256 `b8bb496f…ae14`) als v0.11.0-rc.20 auf GitHub + Store-POST HTTP 201; Store-Seite listet 0.11.0-rc.20. Ab jetzt Production (ADR 0005). MKT-REC-01 erledigt.
@@ -94,6 +96,11 @@
   UIDVALIDITY-Rescan, Import über die bestehende validierende
   `MailInboxService`-Grenze. Admin-Routen nur für native Nextcloud-Admins,
   CSRF-geschützt. Processing-Katalog um Zugangsdaten und Abrufzustände ergänzt.
+- Sicherheitskorrektur: Die lokale PDF-Textextraktion legt Ein- und Ausgabe
+  vor dem Prozessstart mit Modus 0600 in einem privaten 0700-Verzeichnis an.
+  Damit hängt die Vertraulichkeit extrahierter Bewerbungsdaten nicht mehr von
+  einer restriktiven Prozess-Umask ab; Erfolg und Fehlerpfade entfernen die
+  temporären Dateien samt Arbeitsverzeichnis.
 
 - Die interne Selbstauskunft leitet Retention und Zugriffskategorien je
   Datenklasse aus dem kanonischen Processing-Katalog ab. Sie unterscheidet

@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitFlzRecruitmentFlzShared20b8a9f1ed8732ca
+class ComposerStaticInitFlzRecruitmentFlzSharedaae33b61b1e5ac08
 {
     public static $prefixLengthsPsr4 = array (
         'O' => 
@@ -32,20 +32,25 @@ class ComposerStaticInitFlzRecruitmentFlzShared20b8a9f1ed8732ca
         'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessRepositoryInterface' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessRepositoryInterface.php',
         'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessService' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessService.php',
         'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\Controller\\ApiResponder' => __DIR__ . '/../..' . '/src/Controller/ApiResponder.php',
+        'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\DemoContent\\DemoContentPackInterface' => __DIR__ . '/../..' . '/src/DemoContent/DemoContentPackInterface.php',
+        'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\Event\\DemoContentStateChangedEvent' => __DIR__ . '/../..' . '/src/Event/DemoContentStateChangedEvent.php',
+        'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\Html\\AllowlistHtmlSanitizer' => __DIR__ . '/../..' . '/src/Html/AllowlistHtmlSanitizer.php',
         'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\Model\\ModelApiTrait' => __DIR__ . '/../..' . '/src/Model/ModelApiTrait.php',
         'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\Service\\AppLogger' => __DIR__ . '/../..' . '/src/Service/AppLogger.php',
+        'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\Service\\BrRoleGroupDetector' => __DIR__ . '/../..' . '/src/Service/BrRoleGroupDetector.php',
         'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\Service\\DemoAccountProvisioningService' => __DIR__ . '/../..' . '/src/Service/DemoAccountProvisioningService.php',
         'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\Service\\GroupProvisioningService' => __DIR__ . '/../..' . '/src/Service/GroupProvisioningService.php',
         'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\StandaloneNavigationListener' => __DIR__ . '/../..' . '/src/SuiteNavigation/StandaloneNavigationListener.php',
         'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\SuiteMenuReader' => __DIR__ . '/../..' . '/src/SuiteNavigation/SuiteMenuReader.php',
+        'OCA\\FlzRecruitment\\Vendor\\Filzmann\\Shared\\Ui\\AdminAccessOverlay' => __DIR__ . '/../..' . '/src/Ui/AdminAccessOverlay.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzRecruitmentFlzShared20b8a9f1ed8732ca::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitFlzRecruitmentFlzShared20b8a9f1ed8732ca::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitFlzRecruitmentFlzShared20b8a9f1ed8732ca::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzRecruitmentFlzSharedaae33b61b1e5ac08::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitFlzRecruitmentFlzSharedaae33b61b1e5ac08::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitFlzRecruitmentFlzSharedaae33b61b1e5ac08::$classMap;
 
         }, null, ClassLoader::class);
     }

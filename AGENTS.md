@@ -94,7 +94,7 @@ Bewerbermanagement orientierten Prozess innerhalb der Filzmann Nextcloud Plugins
 ## Architektur, Rechte und Datenschutz
 
 - Filzmann Recruitment bezieht seine Standalone-Navigation und seine
-  OrgSuite-Menüposition aus dem versionierten LocalBase-Produktkatalog. Der
+  OrgSuite-Menüposition aus dem versionierten OrgSuite-Produktkatalog (`flz-product-catalog.json`). Der
   wirkungslose OrgSuite-Host lädt keine fremden Assets direkt; sichtbare
   Navigation erteilt keine Fachberechtigung.
 - Native Nextcloud-Administration erteilt keinen fachlichen Recruitment-Vollzugriff. Er setzt pro Administrationskonto eine aktive, app-lokale Freigabe von höchstens 24 Stunden voraus; Beginn, geplantes Ende und Widerruf bleiben historisch protokolliert. Mitglieder der Organigrammrolle `staff_hr` und der nativen Gruppe `Datenschutzbeauftragte` lesen die Historie und erteilen oder widerrufen Freigaben in der Recruitment-Fachoberfläche.
@@ -106,7 +106,7 @@ Bewerbermanagement orientierten Prozess innerhalb der Filzmann Nextcloud Plugins
   geprüft. Der Organisationssnapshot wird ausschließlich lazy über den
   öffentlichen Vertrag `OCA\\FlzOrganization\\PublicApi\\V1` konsumiert;
   Recruitment greift weder auf interne Provider-Services noch auf deren
-  AppConfig zu. LocalBase ist keine zweite Organisationsquelle. Der native
+  AppConfig zu. Der native
   Adminstatus allein genügt nicht. Ein fehlender,
   deaktivierter, inkompatibler, ungültiger oder nicht verfügbarer Provider
   erteilt keine organisationsabgeleiteten Rechte. Davon unabhängige aktive
@@ -232,6 +232,9 @@ keinen bereits betriebenen Bestand mit zu erhaltendem Upgradepfad. STAGING
 ist eine wegwerfbare Entwicklungs- und Integrationsumgebung und darf im
 konkret beauftragten Reinstall vollständig neu aufgebaut werden. Wenige
 externe Testnutzer ändern diese Einordnung nicht.
+Klarstellung (2026-12-19): „Kein PROD" bezieht sich auf die Entwicklungsphase
+dieses Workspaces. Davon unberührt sind freigegebene Store-Apps, die gemäß
+ADR 0005 Production sind und produktive Instanzen betreiben.
 
 Vor einer Datenmigration, Legacy-Unterstützung, Compatibility Layer,
 Deprecated API, Dual-Read/Dual-Write, einem Altschema-Fallback, Übergangsformat

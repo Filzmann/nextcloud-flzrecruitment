@@ -324,7 +324,7 @@
         dialog.addEventListener('click', (event) => {
             if (event.target === dialog) controller.close()
         })
-        return element('div', { className: 'flzrecruitment-actions' }, [trigger, dialog])
+        return element('div', { className: 'flzrecruitment-actions flz-buttonset' }, [trigger, dialog])
     }
 
     function showError(error) {
@@ -413,7 +413,7 @@
     function panel(id, title) {
         return element('section', {
             id: `flzrecruitment-panel-${id}`,
-            className: 'flzrecruitment-panel',
+            className: 'flzrecruitment-panel flz-box',
             role: 'tabpanel',
             'aria-labelledby': `flzrecruitment-tab-${id}`,
         }, [element('h2', { text: title })])
@@ -422,7 +422,7 @@
     function settingsPanel(id, title) {
         return element('section', {
             id: `flzrecruitment-settings-panel-${id}`,
-            className: 'flzrecruitment-settings-panel',
+            className: 'flzrecruitment-settings-panel flz-box',
             role: 'tabpanel',
             'aria-labelledby': `flzrecruitment-settings-tab-${id}`,
         }, [element('h3', { text: title })])
@@ -445,7 +445,7 @@
             text: translate('flzrecruitment', 'Hier finden Sie Funktionen, die nur gelegentlich für die Einrichtung und Pflege des Recruitings benötigt werden.'),
         }))
         const navigation = element('div', {
-            className: 'flzrecruitment-settings-nav',
+            className: 'flzrecruitment-settings-nav flz-tabs',
             role: 'tablist',
             'aria-label': translate('flzrecruitment', 'Einstellungsbereiche'),
         })
@@ -474,7 +474,7 @@
         const pool = state.candidatePool || { entries: [], settings: {} }
         view.append(element('p', { text: translate('flzrecruitment', 'Nur reduzierte Profile mit dokumentierter, freiwilliger Einwilligung werden berücksichtigt. Vorschläge sind Hinweise für eine menschliche Prüfung und lösen weder Kontakt noch Entscheidung automatisch aus.') }))
         if (!pool.settings.enabled) view.append(element('p', { className: 'flzrecruitment-warning', text: translate('flzrecruitment', 'Der Bewerberpool ist bis zur Freigabe des Datenschutzhinweises deaktiviert.') }))
-        const requestForm = element('form', { className: 'flzrecruitment-form flzrecruitment-card' }, [
+        const requestForm = element('form', { className: 'flzrecruitment-form flzrecruitment-card flz-box' }, [
             element('h3', { text: translate('flzrecruitment', 'Rückstellung anfragen') }),
             field('Bewerbungs-ID', input('applicationId', 'number', true)),
             button(translate('flzrecruitment', 'Einwilligung anfragen')),
@@ -483,7 +483,7 @@
         view.append(requestForm)
         if (!pool.entries.length) view.append(emptyState(translate('flzrecruitment', 'Noch keine Rückstellung vorhanden.')))
         for (const entry of pool.entries) {
-            const card = element('article', { className: 'flzrecruitment-card' }, [
+            const card = element('article', { className: 'flzrecruitment-card flz-box flz-details' }, [
                 element('h3', { text: `${translate('flzrecruitment', 'Bewerbung')} #${entry.sourceApplicationId}` }),
                 element('p', { text: `${translate('flzrecruitment', 'Status:')} ${entry.status} · Berufsgruppe: ${entry.professionCategory}` }),
                 element('p', { text: entry.expiresAt ? `Einwilligung bis ${entry.expiresAt}` : translate('flzrecruitment', 'Einwilligung noch nicht erfasst') }),
@@ -513,7 +513,7 @@
             text: translate('flzrecruitment', 'Das Personalreferat pflegt hier Datenschutzhinweis und Einwilligungsfristen. Die Funktion bleibt aus, bis ein versionierter Datenschutzhinweis freigegeben ist.'),
         }))
         const enabled = input('enabled', 'checkbox'); enabled.checked = settings.enabled
-        const form = element('form', { className: 'flzrecruitment-form flzrecruitment-card' }, [
+        const form = element('form', { className: 'flzrecruitment-form flzrecruitment-card flz-box' }, [
             field(translate('flzrecruitment', 'Bewerberpool aktiv'), enabled),
             field('Version Datenschutzhinweis', input('noticeVersion', 'text', false, settings.noticeVersion)),
             field('Einwilligung (Monate)', input('consentMonths', 'number', true, settings.consentMonths)),
@@ -560,7 +560,7 @@
                 for (const message of state.inboxMessages) {
                     const open = button(translate('flzrecruitment', 'Nachricht prüfen'), 'button')
                     open.addEventListener('click', () => openInboxMessage(message.id))
-                    list.append(element('article', { className: 'flzrecruitment-card' }, [
+                    list.append(element('article', { className: 'flzrecruitment-card flz-box flz-details' }, [
                         element('h3', { text: message.subject || translate('flzrecruitment', 'Ohne Betreff') }),
                         element('p', {}, [contactNode(message.senderAddress, 'email'), element('span', { text: ` · ${message.receivedAt}` })]),
                         element('p', { text: stateLabels[message.state] || message.state }),
@@ -587,7 +587,7 @@
     }
 
     function renderInboxDetail(message) {
-        const view = element('section', { className: 'flzrecruitment-panel' })
+        const view = element('section', { className: 'flzrecruitment-panel flz-box' })
         const back = button('← ' + translate('flzrecruitment', 'Zurück zum Posteingang'), 'button', 'flzrecruitment-secondary')
         back.addEventListener('click', renderInbox)
         view.append(back, element('h2', { text: message.subject || translate('flzrecruitment', 'Ohne Betreff') }))
@@ -596,7 +596,7 @@
             element('div', {}, [element('dt', { text: translate('flzrecruitment', 'Empfangen') }), element('dd', { text: message.receivedAt })]),
             element('div', {}, [element('dt', { text: translate('flzrecruitment', 'Postfach') }), element('dd', { text: message.mailbox.label })]),
         ]))
-        view.append(element('section', { className: 'flzrecruitment-card' }, [
+        view.append(element('section', { className: 'flzrecruitment-card flz-box flz-details' }, [
             element('h3', { text: translate('flzrecruitment', 'Unveränderter Mailtext') }),
             element('pre', { className: 'flzrecruitment-mail-body', text: message.bodyText }),
         ]))
@@ -611,7 +611,7 @@
                 const familyName = nameParts.length > 1 ? nameParts.pop() : ''
                 const givenName = nameParts.join(' ') || suggestedName
                 const suggestionSelection = renderAssignableMailSuggestions(message.fieldSuggestions)
-                const creationForm = element('form', { className: 'flzrecruitment-inline-form flzrecruitment-card' }, [
+                const creationForm = element('form', { className: 'flzrecruitment-inline-form flzrecruitment-card flz-box' }, [
                     element('h3', { text: translate('flzrecruitment', 'Neue Bewerbung aus diesem Eingang') }),
                     field(translate('flzrecruitment', 'Stelle'), select('jobId', jobs.map((job) => ({
                         value: job.id,
@@ -645,7 +645,7 @@
                 })
                 view.append(creationForm)
             } else {
-                view.append(element('section', { className: 'flzrecruitment-card' }, [
+                view.append(element('section', { className: 'flzrecruitment-card flz-box flz-details' }, [
                     element('h3', { text: translate('flzrecruitment', 'Neue Bewerbung anlegen') }),
                     element('p', { text: translate('flzrecruitment', 'Es ist keine aktive Stelle verfügbar. Legen Sie zuerst eine Stelle an oder aktivieren Sie eine vorhandene Stelle.') }),
                 ]))
@@ -661,7 +661,7 @@
                 })), message.applicationId || '')
                 : input('applicationId', 'number', true, message.applicationId || '')
             const suggestionSelection = renderAssignableMailSuggestions(message.fieldSuggestions)
-            const form = element('form', { className: 'flzrecruitment-inline-form flzrecruitment-card' }, [
+            const form = element('form', { className: 'flzrecruitment-inline-form flzrecruitment-card flz-box' }, [
                 field(translate('flzrecruitment', 'Vorhandene Bewerbung'), applicationControl, translate('flzrecruitment', 'Falls keine Auswahl sichtbar ist, kann die Bewerbungs-ID eingetragen werden.')),
                 suggestionSelection.node,
                 button(message.state === 'assigned' ? 'Zuordnung korrigieren' : translate('flzrecruitment', 'Bewerbung zuordnen')),
@@ -694,7 +694,7 @@
     }
 
     function renderMailSuggestions(suggestions) {
-        const card = element('section', { className: 'flzrecruitment-card' }, [element('h3', { text: translate('flzrecruitment', 'Ausgelesene Vorschläge') })])
+        const card = element('section', { className: 'flzrecruitment-card flz-box flz-details' }, [element('h3', { text: translate('flzrecruitment', 'Ausgelesene Vorschläge') })])
         const facts = element('dl', { className: 'flzrecruitment-facts' })
         const labels = { salutation: translate('flzrecruitment', 'Anrede'), title: translate('flzrecruitment', 'Titel'), name: translate('flzrecruitment', 'Name'), email: 'E-Mail', phone: translate('flzrecruitment', 'Telefon'), jobPreference: translate('flzrecruitment', 'Stellenwunsch'), desiredWeeklyHours: translate('flzrecruitment', 'Wunschstunden'), availableFrom: translate('flzrecruitment', 'Verfügbar ab'), previousExperience: translate('flzrecruitment', 'Berufserfahrung'), germanLanguageLevel: translate('flzrecruitment', 'Deutschkenntnisse'), location: translate('flzrecruitment', 'Wohnort'), message: translate('flzrecruitment', 'Nachricht') }
         for (const [key, label] of Object.entries(labels)) {
@@ -769,7 +769,7 @@
     }
 
     function renderMailAttachments(attachments, applicationId = null, reload = null) {
-        const card = element('section', { className: 'flzrecruitment-card' }, [element('h3', { text: translate('flzrecruitment', 'Bewerbungsunterlagen') })])
+        const card = element('section', { className: 'flzrecruitment-card flz-box flz-details' }, [element('h3', { text: translate('flzrecruitment', 'Bewerbungsunterlagen') })])
         if (!attachments?.length) {
             card.append(emptyState(translate('flzrecruitment', 'Keine PDF-Anhänge vorhanden.')))
             return card
@@ -1078,7 +1078,7 @@
                 searchButton.click()
             })
 
-            const form = element('form', { className: 'flzrecruitment-form flzrecruitment-card' }, [
+            const form = element('form', { className: 'flzrecruitment-form flzrecruitment-card flz-box' }, [
                 field('Interne Bezeichnung', input('internalTitle', 'text', true)),
                 field(translate('flzrecruitment', 'Öffentliche Bezeichnung'), input('publicTitle')),
                 field(translate('flzrecruitment', 'Berufsgruppe'), profession),
@@ -1097,7 +1097,7 @@
                 field(translate('flzrecruitment', 'Vollzeitstunden gemäß HTV'), input('fullTimeWeeklyHours', 'number', true)),
                 field(translate('flzrecruitment', 'Urlaubstage gemäß HTV'), input('vacationDays', 'number', true)),
                 field(translate('flzrecruitment', 'Arbeitsort'), input('workLocation', 'text', true, translate('flzrecruitment', 'Berlin'))),
-                element('details', {}, [
+                element('details', { className: 'flz-details' }, [
                     element('summary', { text: 'Weitere Angaben' }),
                     field(translate('flzrecruitment', 'Technischer Zuordnungsschlüssel'), input('assignmentKey')),
                 ]),
@@ -1130,7 +1130,7 @@
         } else {
             const list = element('div', { className: 'flzrecruitment-grid' })
             for (const job of jobs) {
-                const card = element('article', { className: 'flzrecruitment-card' }, [
+                const card = element('article', { className: 'flzrecruitment-card flz-box flz-details' }, [
                     element('h3', { text: job.internalTitle }),
                     job.publicTitle ? element('p', { text: job.publicTitle }) : null,
                     element('p', { text: job.active ? 'Aktiv' : translate('flzrecruitment', 'Deaktiviert') }),
@@ -1159,8 +1159,8 @@
             view.append(element('p', {
                 text: translate('flzrecruitment', 'Im Regelbetrieb entstehen Bewerber*innen und Bewerbungen aus eingehenden E-Mails. Die manuelle Anlage bleibt für Ausnahmen und Empfehlungen verfügbar.'),
             }))
-            const forms = element('div', { className: 'flzrecruitment-actions' })
-            const personForm = element('form', { className: 'flzrecruitment-form flzrecruitment-card' }, [
+            const forms = element('div', { className: 'flzrecruitment-actions flz-buttonset' })
+            const personForm = element('form', { className: 'flzrecruitment-form flzrecruitment-card flz-box' }, [
                 field(translate('flzrecruitment', 'Vorname'), input('givenName', 'text', true)),
                 field(translate('flzrecruitment', 'Nachname'), input('familyName', 'text', true)),
                 field('E-Mail', input('email', 'email')),
@@ -1192,7 +1192,7 @@
                 control.max = '80'
                 control.step = '0.01'
             }
-            const applicationForm = element('form', { className: 'flzrecruitment-form flzrecruitment-card' }, [
+            const applicationForm = element('form', { className: 'flzrecruitment-form flzrecruitment-card flz-box' }, [
                 field(translate('flzrecruitment', 'Person'), select('personId', personOptions, '', true)),
                 field(translate('flzrecruitment', 'Stelle'), select('jobId', jobOptions, '', true)),
                 field(translate('flzrecruitment', 'Eingangskanal'), select('source', [
@@ -1280,7 +1280,7 @@
         const tableButton = button(translate('flzrecruitment', 'Tabelle'), 'button')
         const boardButton = button(translate('flzrecruitment', 'Karten'), 'button')
         const viewSwitch = element('div', {
-            className: 'flzrecruitment-actions flzrecruitment-view-switch',
+            className: 'flzrecruitment-actions flz-buttonset flzrecruitment-view-switch',
             role: 'group',
             'aria-label': translate('flzrecruitment', 'Darstellung der Bewerbungen'),
         }, [tableButton, boardButton])
@@ -1360,8 +1360,8 @@
     }
 
     function renderApplicationTable(applications) {
-        const tableWrap = element('div', { className: 'flzrecruitment-table-wrap' })
-        const table = element('table')
+        const tableWrap = element('div', { className: 'flzrecruitment-table-wrap flz-table-wrap' })
+        const table = element('table', { className: 'flz-table' })
         table.append(element('thead', {}, element('tr', {}, [
             element('th', { text: translate('flzrecruitment', 'Person') }),
             element('th', { text: translate('flzrecruitment', 'Stelle') }),
@@ -1374,7 +1374,7 @@
         const body = element('tbody')
         for (const application of applications) {
             const { person, job } = applicationReferences(application)
-            const tableActions = element('div', { className: 'flzrecruitment-table-actions' }, [applicationOpenButton(application.id)])
+            const tableActions = element('div', { className: 'flzrecruitment-table-actions flz-buttonset' }, [applicationOpenButton(application.id)])
             const tableStatusMove = renderApplicationStatusMove(application)
             if (tableStatusMove) tableActions.append(tableStatusMove)
             const withdrawal = renderWithdrawalAction(application)
@@ -1435,7 +1435,7 @@
             const cards = element('div', { className: 'flzrecruitment-board__cards' })
             for (const application of items) {
                 const { person, job } = applicationReferences(application)
-                const card = element('article', { className: 'flzrecruitment-card flzrecruitment-application-card' }, [
+                const card = element('article', { className: 'flzrecruitment-card flz-box  flzrecruitment-application-card' }, [
                     element('h4', { text: person ? `${person.givenName} ${person.familyName}` : translate('flzrecruitment', 'Unbekannt') }),
                     element('p', { text: job?.internalTitle || translate('flzrecruitment', 'Unbekannte Stelle') }),
                     element('p', { text: `${translate('flzrecruitment', 'Eingang:')} ${application.receivedOn}` }),
@@ -1539,7 +1539,7 @@
     }
 
     function renderApplicationDetail(detail) {
-        const view = element('section', { className: 'flzrecruitment-panel' })
+        const view = element('section', { className: 'flzrecruitment-panel flz-box' })
         const back = button('← ' + translate('flzrecruitment', 'Zurück zu Bewerbungen'), 'button', 'flzrecruitment-secondary')
         back.addEventListener('click', () => showTab('applications'))
         view.append(back, element('h2', {
@@ -1581,7 +1581,7 @@
                 areaField.hidden = statusSelect.value !== 'approved_for_hire'
                 areaSelect.required = !areaField.hidden
             })
-            const statusForm = element('form', { className: 'flzrecruitment-inline-form flzrecruitment-card' }, [
+            const statusForm = element('form', { className: 'flzrecruitment-inline-form flzrecruitment-card flz-box' }, [
                 field(translate('flzrecruitment', 'Neuer Status'), statusSelect),
                 areaField,
                 button(translate('flzrecruitment', 'Status ändern')),
@@ -1603,7 +1603,7 @@
 
         if (detail.hiringData) view.append(renderHiringData(detail))
 
-        const mailCard = element('section', { className: 'flzrecruitment-card' }, [
+        const mailCard = element('section', { className: 'flzrecruitment-card flz-box flz-details' }, [
             element('h3', { text: 'Eingegangene Bewerbungs-Mails' }),
         ])
         if (!detail.inboxMessages.length) {
@@ -1629,7 +1629,7 @@
         if (state.capabilities.manage_first_guide_access
             && ['approved_for_hire', 'hired'].includes(detail.application.status)) {
             const enabled = detail.application.firstGuideAccess === true
-            const guideCard = element('section', { className: 'flzrecruitment-card' }, [
+            const guideCard = element('section', { className: 'flzrecruitment-card flz-box flz-details' }, [
                 element('h3', { text: translate('flzrecruitment', 'Erstbegleitung') }),
                 element('p', { text: enabled
                     ? translate('flzrecruitment', 'Der lesende Aktenzugriff für passende Erstbegleitungen ist aktiv.')
@@ -1646,7 +1646,7 @@
         }
 
         if (state.capabilities.interview && state.data.templates.some((template) => template.active)) {
-            const interviewForm = element('form', { className: 'flzrecruitment-inline-form flzrecruitment-card' }, [
+            const interviewForm = element('form', { className: 'flzrecruitment-inline-form flzrecruitment-card flz-box' }, [
                 field(translate('flzrecruitment', 'Interviewvorlage'), select('templateId', state.data.templates
                     .filter((template) => template.active)
                     .map((template) => ({ value: template.id, label: `${template.name} (Revision ${template.revision})` })))),
@@ -1689,7 +1689,7 @@
     }
 
     function renderInterview(interview, applicationId) {
-        const article = element('article', { className: 'flzrecruitment-card flzrecruitment-interview' }, [
+        const article = element('article', { className: 'flzrecruitment-card flz-box  flzrecruitment-interview' }, [
             element('h4', { text: `${interview.snapshot.name} · Revision ${interview.templateRevision}` }),
             element('p', { text: `${translate('flzrecruitment', 'Status:')} ${statusLabel(interview.status)}` }),
         ])
@@ -1699,7 +1699,7 @@
             form.append(renderAnswer(question, interview.answers[String(question.id)], interview.status === 'completed'))
         }
         if (interview.status !== 'completed' && state.capabilities.interview) {
-            const actions = element('div', { className: 'flzrecruitment-actions' }, [
+            const actions = element('div', { className: 'flzrecruitment-actions flz-buttonset' }, [
                 button(translate('flzrecruitment', 'Entwurf speichern'), 'button', 'flzrecruitment-secondary'),
                 button(translate('flzrecruitment', 'Interview abschließen'), 'submit'),
             ])
@@ -1761,7 +1761,7 @@
         wrapper.append(control)
 
         if (!readonly && ['text', 'textarea'].includes(question.type) && question.bubbles?.length) {
-            const bubbles = element('div', { className: 'flzrecruitment-bubbles', role: 'group', 'aria-label': translate('flzrecruitment', 'Antwortbausteine') })
+            const bubbles = element('div', { className: 'flzrecruitment-bubbles flz-buttonset', role: 'group', 'aria-label': translate('flzrecruitment', 'Antwortbausteine') })
             for (const bubble of question.bubbles.filter((item) => item.active)) {
                 const bubbleButton = button(bubble.label, 'button', 'flzrecruitment-bubble')
                 bubbleButton.addEventListener('click', () => {
@@ -1786,7 +1786,7 @@
     }
 
     function renderOutgoingMailDrafts(detail) {
-        const card = element('section', { className: 'flzrecruitment-card' }, [
+        const card = element('section', { className: 'flzrecruitment-card flz-box flz-details' }, [
             element('h3', { text: 'Ausgehende E-Mails' }),
             element('p', { text: translate('flzrecruitment', 'Die Empfängeradresse stammt zunächst aus dem Personendatensatz. Eine Korrektur vor der Freigabe wird getrennt vom ursprünglichen Wert dokumentiert.') }),
         ])
@@ -1832,7 +1832,7 @@
             }
             const scheduled = input('scheduledAt', 'datetime-local')
             form.append(field('Freier Versandzeitpunkt', scheduled))
-            const actions = element('div', { className: 'flzrecruitment-actions' })
+            const actions = element('div', { className: 'flzrecruitment-actions flz-buttonset' })
             const save = button(translate('flzrecruitment', 'Entwurf speichern'), 'button', 'flzrecruitment-secondary')
             save.addEventListener('click', () => run(
                 () => api.saveMailDraft(draft.id, { subject: subject.value, body: body.value(), bodyFormat: 'html', version: draft.version }),
@@ -1916,7 +1916,7 @@
                         defaultTiming: timing.value, version: rule.version,
                     }), translate('flzrecruitment', 'Statusmail-Regel wurde gespeichert.'))
                 })
-                const article = element('article', { className: 'flzrecruitment-card flzrecruitment-mail-transition' }, [
+                const article = element('article', { className: 'flzrecruitment-card flz-box  flzrecruitment-mail-transition' }, [
                     element('div', { className: 'flzrecruitment-mail-transition__heading' }, [
                         element('h3', { text: `${statusLabel(fromStatus)} → ${statusLabel(toStatus)}` }),
                         element('span', {
@@ -1926,7 +1926,7 @@
                     ]),
                     settings,
                 ])
-                const details = element('details', {}, [element('summary', { text: translate('flzrecruitment', 'Vorlage bearbeiten') })])
+                const details = element('details', { className: 'flz-details' }, [element('summary', { text: translate('flzrecruitment', 'Vorlage bearbeiten') })])
                 details.append(template ? renderTemplateEditor(template) : element('p', { className: 'flzrecruitment-warning', text: translate('flzrecruitment', 'Die zugeordnete Vorlage fehlt.') }))
                 article.append(details)
                 section.append(article)
@@ -1937,14 +1937,14 @@
         const assignedTemplateIds = new Set(configuration.rules.map((rule) => rule.templateId))
         const unassignedTemplates = configuration.templates.filter((template) => !assignedTemplateIds.has(template.id))
         if (unassignedTemplates.length) {
-            const additional = element('details', { className: 'flzrecruitment-card' }, [
+            const additional = element('details', { className: 'flzrecruitment-card flz-box flz-details' }, [
                 element('summary', { text: translate('flzrecruitment', 'Bisher nicht zugeordnete Vorlagen') }),
                 element('p', { text: translate('flzrecruitment', 'Diese älteren Vorlagen bleiben bearbeitbar, lösen aber aktuell bei keinem Statusübergang einen Entwurf aus.') }),
                 ...unassignedTemplates.map(renderTemplateEditor),
             ])
             view.append(additional)
         }
-        const blockForm = element('form', { className: 'flzrecruitment-form flzrecruitment-card' }, [
+        const blockForm = element('form', { className: 'flzrecruitment-form flzrecruitment-card flz-box' }, [
             element('h3', { text: translate('flzrecruitment', 'Textblock') }), field(translate('flzrecruitment', 'Bezeichnung'), input('label', 'text', true)),
             field(translate('flzrecruitment', 'Einfügetext'), element('textarea', { name: 'insertText', rows: 4, required: true })), button(translate('flzrecruitment', 'Textblock anlegen')),
         ])
@@ -1960,7 +1960,7 @@
             ? settingsPanel('templates', translate('flzrecruitment', 'Interviewfragen und Vorlagen'))
             : panel('templates', translate('flzrecruitment', 'Interviewvorlagen'))
         if (state.capabilities.manage_catalog) {
-            const form = element('form', { className: 'flzrecruitment-form flzrecruitment-card' }, [
+            const form = element('form', { className: 'flzrecruitment-form flzrecruitment-card flz-box' }, [
                 field(translate('flzrecruitment', 'Name'), input('name', 'text', true)),
                 field(translate('flzrecruitment', 'Interviewtyp'), select('type', [
                     { value: 'questionnaire', label: translate('flzrecruitment', 'Kurzfragebogen') },
@@ -1989,7 +1989,7 @@
             for (const template of state.data.templates) {
                 const open = button(translate('flzrecruitment', 'Vorlage bearbeiten'), 'button')
                 open.addEventListener('click', () => openTemplate(template.id))
-                list.append(element('article', { className: 'flzrecruitment-card' }, [
+                list.append(element('article', { className: 'flzrecruitment-card flz-box flz-details' }, [
                     element('h3', { text: template.name }),
                     element('p', { text: `${template.type} · Revision ${template.revision}` }),
                     element('p', { text: template.active ? 'Aktiv' : translate('flzrecruitment', 'Deaktiviert') }),
@@ -2042,7 +2042,7 @@
     }
 
     function questionForm(question = null) {
-        const form = element('form', { className: 'flzrecruitment-form flzrecruitment-card' }, [
+        const form = element('form', { className: 'flzrecruitment-form flzrecruitment-card flz-box' }, [
             field(translate('flzrecruitment', 'Fragetext'), input('prompt', 'text', true, question?.prompt || '')),
             field(translate('flzrecruitment', 'Hinweis'), input('hint', 'text', false, question?.hint || '')),
             field(translate('flzrecruitment', 'Fragetyp'), select('type', [
@@ -2100,7 +2100,7 @@
         })
         article.append(form)
 
-        const bubbles = element('div', { className: 'flzrecruitment-card' }, [
+        const bubbles = element('div', { className: 'flzrecruitment-card flz-box flz-details' }, [
             element('h4', { text: 'Antwort-Bubbles' }),
         ])
         if (!['text', 'textarea'].includes(question.type)) {
@@ -2137,7 +2137,7 @@
     }
 
     function renderHiringData(detail) {
-        const card = element('section', { className: 'flzrecruitment-card' }, [
+        const card = element('section', { className: 'flzrecruitment-card flz-box flz-details' }, [
             element('h3', { text: translate('flzrecruitment', 'Vertragsbereich') }),
             element('p', { text: translate('flzrecruitment', 'Bank-, Steuer-, Sozialversicherungs- und Vertragsangaben werden ausschließlich hier für die Vertragsvorbereitung verarbeitet.') }),
             element('p', { text: translate('flzrecruitment', 'Tarifgrundlage: Haustarifvertrag ambulante dienste e.V., bereitgestellte Fassung mit Änderungen 2024. Beträge werden nicht automatisch fortgeschrieben.') }),
@@ -2209,7 +2209,7 @@
             view.append(emptyState(translate('flzrecruitment', 'Aktuell liegen keine freigegebenen Einstellungsdaten vor.')))
         } else {
             for (const item of state.hiringData) {
-                const card = element('article', { className: 'flzrecruitment-card flzrecruitment-hiring-record' }, [
+                const card = element('article', { className: 'flzrecruitment-card flz-box  flzrecruitment-hiring-record' }, [
                     element('h3', { text: `${item.givenName} ${item.familyName}` }),
                     element('p', { text: `${item.position || 'Ohne Stellenbezeichnung'} · ${statusLabel(item.status)}` }),
                     element('p', {}, contactLine(item.email, item.phone)),
@@ -2246,7 +2246,7 @@
         view.append(element('p', {
             text: translate('flzrecruitment', 'BQ-Durchläufe gelten ausschließlich für Assistenz-Stellen. Diese lokale Verwaltung bleibt eine Übergangslösung, bis die eigenständige BQ-Planer-App angebunden ist; Bewertungen verwalten vorerst nur Personalreferent') + '*innen.',
         }))
-        const form = element('form', { className: 'flzrecruitment-inline-form flzrecruitment-card' }, [
+        const form = element('form', { className: 'flzrecruitment-inline-form flzrecruitment-card flz-box' }, [
             field(translate('flzrecruitment', 'Beginn'), input('startsOn', 'date', true)),
             field(translate('flzrecruitment', 'Ende'), input('endsOn', 'date', true)),
             button(translate('flzrecruitment', 'BQ-Durchlauf anlegen')),
@@ -2265,7 +2265,7 @@
         } else {
             const list = element('div', { className: 'flzrecruitment-grid' })
             for (const run of state.basisQualificationRuns) {
-                list.append(element('article', { className: 'flzrecruitment-card' }, [
+                list.append(element('article', { className: 'flzrecruitment-card flz-box flz-details' }, [
                     element('h3', { text: run.label }),
                     element('p', { text: `${run.startsOn} bis ${run.endsOn}` }),
                 ]))
@@ -2276,7 +2276,7 @@
     }
 
     function renderApplicationBasisQualification(detail) {
-        const card = element('section', { className: 'flzrecruitment-card' }, [
+        const card = element('section', { className: 'flzrecruitment-card flz-box flz-details' }, [
             element('h3', { text: translate('flzrecruitment', 'Basisqualifikation') }),
         ])
         const assignments = detail.basisQualifications || []
@@ -2372,12 +2372,12 @@
         }
 
         if (state.capabilities.manage_permission_matrix) {
-            const matrixForm = element('form', { className: 'flzrecruitment-form flzrecruitment-card' })
+            const matrixForm = element('form', { className: 'flzrecruitment-form flzrecruitment-card flz-box' })
             matrixForm.append(
                 element('h3', { text: translate('flzrecruitment', 'Rollen und Berechtigungen') }),
                 element('p', { text: translate('flzrecruitment', 'Datenschutzbeauftragte ordnen die fachlichen Rechte den Rollen aus dem Organigramm zu. Erstbegleitungsakten bleiben auf Einsatzbegleitungen im eigenen Bereich begrenzt.') }),
             )
-            const table = element('table', { className: 'flzrecruitment-permission-matrix' })
+            const table = element('table', { className: 'flzrecruitment-permission-matrix flz-table' })
             const head = element('tr', {}, [element('th', { scope: 'col', text: translate('flzrecruitment', 'Berechtigung') })])
             for (const role of state.organizationRoles) head.append(element('th', { scope: 'col', text: role.label }))
             table.append(element('thead', {}, [head]))
@@ -2401,7 +2401,7 @@
                 body.append(row)
             }
             table.append(body)
-            matrixForm.append(element('div', { className: 'flzrecruitment-table-wrap' }, [table]), button(translate('flzrecruitment', 'Rollenzuordnung speichern')))
+            matrixForm.append(element('div', { className: 'flzrecruitment-table-wrap flz-table-wrap' }, [table]), button(translate('flzrecruitment', 'Rollenzuordnung speichern')))
             matrixForm.addEventListener('submit', (event) => {
                 event.preventDefault()
                 const roleCapabilities = Object.fromEntries(state.roleAssignableCapabilities.map((capability) => [
@@ -2435,7 +2435,7 @@
                     ),
                     translate('flzrecruitment', 'Vertretung wurde entfernt.'),
                 ))
-                list.append(element('article', { className: 'flzrecruitment-card' }, [
+                list.append(element('article', { className: 'flzrecruitment-card flz-box flz-details' }, [
                     element('h3', { text: representative.uid }),
                     element('p', { text: representative.capabilities.map((capability) => capabilityLabels[capability] || capability).join(', ') }),
                     element('p', { text: scope }),
@@ -2447,7 +2447,7 @@
             view.append(emptyState(translate('flzrecruitment', 'Noch keine Vertretungskraft konfiguriert.')))
         }
 
-        const form = element('form', { className: 'flzrecruitment-form flzrecruitment-card' }, [
+        const form = element('form', { className: 'flzrecruitment-form flzrecruitment-card flz-box' }, [
             element('h3', { text: translate('flzrecruitment', 'Vertretungskraft hinzufügen') }),
             field('Nextcloud-Benutzerkennung', input('uid', 'text', true)),
         ])

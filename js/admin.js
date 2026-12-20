@@ -136,4 +136,63 @@
             })
         })
     }
+
+    function wireDemoPack() {
+        const confirmBox = control('recr-admin-demo-confirm')
+        const installButton = control('recr-admin-demo-install')
+        const cleanupConfirm = control('recr-admin-demo-cleanup-confirm')
+        const cleanupButton = control('recr-admin-demo-cleanup')
+        const status = control('recr-admin-demo-status')
+        const notice = control('recr-admin-demo-notice')
+        if (!confirmBox || !installButton || !cleanupConfirm || !cleanupButton || !notice || !api) return
+        if (typeof api.demoPackInstall !== 'function' || typeof api.demoPackCleanup !== 'function') return
+
+        function setStatus(text) {
+            if (status) status.textContent = text
+        }
+
+        function wireAction(confirm, actionButton, call, pendingText, successText, failureText, onSuccess) {
+            confirm.addEventListener('change', () => { actionButton.disabled = !confirm.checked })
+            actionButton.addEventListener('click', async () => {
+                if (!confirm.checked || actionButton.disabled) return
+                actionButton.disabled = true
+                notice.hidden = false
+                notice.className = 'flzrecruitment-admin-status'
+                notice.textContent = pendingText
+                try {
+                    const response = await call()
+                    notice.classList.add('is-success')
+                    notice.textContent = successText(response)
+                    confirm.checked = false
+                    actionButton.disabled = true
+                    if (onSuccess) onSuccess(response)
+                } catch (error) {
+                    notice.classList.add('is-error')
+                    notice.textContent = (error && error.message) || failureText
+                    actionButton.disabled = false
+                }
+            })
+        }
+
+        wireAction(
+            confirmBox,
+            installButton,
+            () => api.demoPackInstall(),
+            translate('flzrecruitment', 'Demo-Pack wird installiert …'),
+            (response) => `${response.result.jobs} ${translate('flzrecruitment', 'Stellen und')} ${response.result.applications} ${translate('flzrecruitment', 'Bewerbungen wurden als Demo angelegt.')}`,
+            translate('flzrecruitment', 'Das Demo-Pack konnte nicht installiert werden.'),
+            () => setStatus(translate('flzrecruitment', 'Demo-Pack ist aktiv.'))
+        )
+        wireAction(
+            cleanupConfirm,
+            cleanupButton,
+            () => api.demoPackCleanup(),
+            translate('flzrecruitment', 'Demo-Pack wird entfernt …'),
+            (response) => `${response.result.jobs} ${translate('flzrecruitment', 'Stellen und')} ${response.result.applications} ${translate('flzrecruitment', 'Bewerbungen wurden entfernt.')}`,
+            translate('flzrecruitment', 'Das Demo-Pack konnte nicht entfernt werden.'),
+            () => setStatus(translate('flzrecruitment', 'Demo-Pack ist nicht aktiv.'))
+        )
+    }
+
+    wireDemoPack()
 }(window))

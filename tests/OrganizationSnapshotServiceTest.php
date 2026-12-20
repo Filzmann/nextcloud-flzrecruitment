@@ -166,8 +166,8 @@ namespace {
         assertSame([], $logger->warnings);
     });
 
-    TestRunner::test('LocalBase presence cannot replace a missing standalone provider', static function (): void {
-        $consumer = new OrganizationConsumerUnderTest(new OrganizationApps(['localbase'], ['localbase']), new OrganizationLogger());
+    TestRunner::test('A foreign app presence cannot replace a missing standalone provider', static function (): void {
+        $consumer = new OrganizationConsumerUnderTest(new OrganizationApps(['other_app'], ['other_app']), new OrganizationLogger());
         assertSame(OrganizationSnapshot::MISSING, $consumer->snapshot()->status());
     });
 

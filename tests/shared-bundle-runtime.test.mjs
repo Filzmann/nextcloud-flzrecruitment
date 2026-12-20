@@ -9,8 +9,8 @@ const context = {
     document: {
         documentElement: { dataset: {}, lang: 'de-DE' },
         getElementById(id) {
-            if (id === 'flz-shared-overlay-styles') return this.head.children[0] ?? null;
-            return id === 'smoke-notice' ? this._notice ?? null : null;
+            if (id === 'smoke-notice') return this._notice ?? null;
+            return this.head.children.find((child) => child.id === id) ?? null;
         },
         createElement: () => ({ id: '', textContent: '', children: [], append(child) { this.children.push(child) } }),
         querySelectorAll: () => [],
@@ -21,20 +21,28 @@ const context = {
     encodeURIComponent, JSON, String, Intl, Date, Number, Promise, Error,
 }
 
-for (const file of ['api-client.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js']) {
+for (const file of ['api-client.js', 'app-shell.js', 'l10n.js', 'model.js', 'overlay.js', 'pdfjs-loader.js', 'repository.js', 'tabs.js', 'ui.js']) {
     const path = `${rootPath}/js/shared/${file}`
     runInNewContext(readFileSync(path, 'utf8'), context, { filename: path })
 }
 
 const shared = context.window.OCA?.FlzRecruitment?.Shared
 const lock = JSON.parse(readFileSync(`${rootPath}/js/shared/flz-shared.lock.json`, 'utf8'))
+// Kanonische Quelle fuer Name, Version und Digest des Browser-Pakets ist der gebündelte Vendor-Lock.
+const vendorLock = JSON.parse(readFileSync(`${rootPath}/vendor/flz-shared/flz-shared.lock.json`, 'utf8'))
 assert.strictEqual(lock.packages.browser.name, '@filzmann/shared-browser')
-assert.strictEqual(lock.packages.browser.version, '0.4.0', 'Der Bundle-Vertrag bleibt @filzmann/shared-browser 0.4.0 (inkl. tabs.js).')
+assert.strictEqual(lock.packages.browser.name, vendorLock.packages.browser.name, 'Browser-Paketname muss mit dem Vendor-Lock uebereinstimmen.')
+assert.strictEqual(lock.packages.browser.version, vendorLock.packages.browser.version, 'Browser-Paketversion muss mit dem Vendor-Lock uebereinstimmen.')
+assert.strictEqual(lock.packages.browser.sha256, vendorLock.packages.browser.sha256, 'Browser-Quelldigest muss mit dem Vendor-Lock uebereinstimmen.')
 assert.ok(shared?.api?.ApiClient, 'ApiClient fehlt im Bundle.')
 assert.ok(shared?.models?.Model, 'Model fehlt im Bundle.')
 assert.ok(shared?.repositories?.Repository, 'Repository fehlt im Bundle.')
 assert.ok(shared?.ui?.Notice, 'Notice fehlt im Bundle.')
 assert.ok(shared?.ui?.Tabs, 'Tabs (ARIA-Tablist) fehlt im Bundle.')
+assert.ok(shared?.appShell?.css?.includes('.flz-app-shell') && shared.appShell.css.includes('.flz-tabs'), 'appShell-Basis-CSS fehlt im Browser-Bundle.')
+shared.appShell.inject()
+shared.appShell.inject()
+assert.strictEqual(context.document.head.children.filter((child) => child.id === 'flz-shared-app-shell-styles').length, 1, 'App-Shell-Styles werden genau einmal injiziert.')
 
 // shared.ui.Tabs inklusive refresh() nach Neu-Render (dynamische Tablists in main.js).
 const tabPanels = { 'demo-panel-a': { hidden: true }, 'demo-panel-b': { hidden: false } }
@@ -134,7 +142,6 @@ assert.strictEqual(noticeElement.hidden, true)
 
 shared.ui.injectOverlayStyles()
 shared.ui.injectOverlayStyles()
-assert.strictEqual(context.document.head.children.length, 1, 'Overlay-Styles werden genau einmal injiziert.')
-assert.strictEqual(context.document.head.children[0].id, 'flz-shared-overlay-styles')
+assert.strictEqual(context.document.head.children.filter((child) => child.id === 'flz-shared-overlay-styles').length, 1, 'Overlay-Styles werden genau einmal injiziert.')
 
 console.log('Filzmann Recruitment shared bundle runtime test passed')

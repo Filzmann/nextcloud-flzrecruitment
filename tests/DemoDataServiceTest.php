@@ -116,6 +116,25 @@ namespace OCA\FlzRecruitment\Service {
             $this->interviews[$id] = compact('id', 'applicationId', 'templateId', 'actorUid');
             return $id;
         }
+
+        public function deleteInterview(int $id): void { unset($this->interviews[$id]); }
+
+        public function deleteApplication(int $id): void {
+            unset($this->applications[$id]);
+            $this->assignments = array_filter($this->assignments, static fn(array $item): bool => $item['applicationId'] !== $id);
+            unset($this->hiring[$id]);
+        }
+
+        public function deletePerson(int $id): void { unset($this->people[$id]); }
+
+        public function deleteJob(int $id): void { unset($this->jobs[$id]); }
+
+        public function deleteTemplate(int $id): void { unset($this->templates[$id]); }
+
+        public function deleteBasisQualificationRun(int $id): void {
+            unset($this->runs[$id]);
+            $this->assignments = array_filter($this->assignments, static fn(array $item): bool => $item['runId'] !== $id);
+        }
     }
 }
 
@@ -216,5 +235,50 @@ namespace {
         assertSame(4, $second['applications']);
         assertSame(2, $second['jobs']);
         assertSame(2, $second['templates']);
+    });
+
+    TestRunner::test('demo cleanup removes only synthetic demo records and keeps foreign data', static function (): void {
+        $useCases = new RecruitmentUseCaseService();
+        $service = new RecruitmentDemoDataService($useCases);
+        $service->install();
+
+        // Fremddaten, die erhalten bleiben muessen.
+        $useCases->jobs[99] = ['id' => 99, 'internalTitle' => 'Fremde Stelle', 'assignmentKey' => 'foreign-job', 'basisQualificationRequired' => false];
+        $useCases->people[99] = ['id' => 99, 'givenName' => 'Fremd', 'familyName' => 'Person', 'email' => 'fremd@example.org', 'phone' => ''];
+        $useCases->templates[99] = ['id' => 99, 'name' => 'Fremde Vorlage', 'questions' => []];
+        $useCases->runs[99] = ['id' => 99, 'label' => 'BQ 01/27', 'startsOn' => '2027-01-04', 'endsOn' => '2027-01-15'];
+
+        $result = $service->cleanup();
+
+        assertSame(2, $result['jobs']);
+        assertSame(4, $result['people']);
+        assertSame(4, $result['applications']);
+        assertSame(1, $result['basisQualifications']);
+        assertSame(2, $result['templates']);
+        assertSame(1, $result['interviews']);
+
+        assertSame([99], array_keys($useCases->jobs));
+        assertSame([99], array_keys($useCases->people));
+        assertSame([99], array_keys($useCases->templates));
+        assertSame([99], array_keys($useCases->runs));
+        assertSame(0, count($useCases->applications));
+        assertSame(0, count($useCases->assignments));
+        assertSame(0, count($useCases->interviews));
+        assertSame(0, count($useCases->hiring));
+
+        $again = $service->cleanup();
+        assertSame(0, $again['jobs']);
+        assertSame(0, $again['people']);
+        assertSame(0, $again['applications']);
+        assertSame([99], array_keys($useCases->jobs), 'Erneutes cleanup muss Fremddaten unberuehrt lassen.');
+    });
+
+    TestRunner::test('demo seed never transitions an application to hired (ZM-07 read-only inbox contract)', static function (): void {
+        $useCases = new RecruitmentUseCaseService();
+        $service = new RecruitmentDemoDataService($useCases);
+        $service->install();
+        foreach ($useCases->applications as $application) {
+            assertTrue($application['status'] !== 'hired', 'Demo-Daten duerfen den Status hired nicht erreichen.');
+        }
     });
 }

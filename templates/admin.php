@@ -12,12 +12,13 @@ Util::addStyle('flzrecruitment', 'style');
 $mail = $_['mailSettings'] ?? ['testMode' => false, 'testRecipient' => '', 'revision' => 0];
 $extraction = $_['resumeExtractionSettings'] ?? ['method' => 'rules', 'revision' => 0, 'options' => [], 'runtime' => ['pdfTextAvailable' => false, 'engine' => '']];
 $inbound = $_['inboundMailboxes'] ?? ['revision' => 0, 'kopanoDefaultHost' => '', 'mailboxes' => []];
+$demoActive = $_['demoActive'] ?? false;
 ?>
 <section id="flzrecruitment-admin" class="section flzrecruitment-admin" aria-labelledby="flzrecruitment-admin-heading">
     <h2 id="flzrecruitment-admin-heading"><?php p($l->t('Filzmann Recruitment')); ?></h2>
     <p><?php p($l->t('Hier werden ausschließlich systemweite Einstellungen gepflegt. Interviewfragen, Mailvorlagen und delegierte Berechtigungen bleiben für das Personalreferat im Recruitment-Arbeitsplatz erreichbar.')); ?></p>
 
-    <form id="recr-admin-mail-form" class="flzrecruitment-admin-card" data-revision="<?php p((string)$mail['revision']); ?>">
+    <form id="recr-admin-mail-form" class="flzrecruitment-admin-card flz-box" data-revision="<?php p((string)$mail['revision']); ?>">
         <h3><?php p($l->t('Mail-Testmodus')); ?></h3>
         <p><?php p($l->t('Im Testmodus werden freigegebene Nachrichten serverseitig an eine zentrale Testadresse umgeleitet.')); ?></p>
         <label><input id="recr-admin-mail-test-mode" type="checkbox" <?php if ($mail['testMode']): ?>checked<?php endif; ?>> <?php p($l->t('Alle Mails an die Testadresse umleiten')); ?></label>
@@ -27,7 +28,7 @@ $inbound = $_['inboundMailboxes'] ?? ['revision' => 0, 'kopanoDefaultHost' => ''
         <p id="recr-admin-mail-status" class="flzrecruitment-admin-status" role="status" aria-live="polite"></p>
     </form>
 
-    <form id="recr-admin-extraction-form" class="flzrecruitment-admin-card" data-revision="<?php p((string)$extraction['revision']); ?>">
+    <form id="recr-admin-extraction-form" class="flzrecruitment-admin-card flz-box" data-revision="<?php p((string)$extraction['revision']); ?>">
         <h3><?php p($l->t('Datenextraktion aus Lebensläufen')); ?></h3>
         <p><?php p($extraction['runtime']['pdfTextAvailable'] ? $l->t('Lokales PDF-Textwerkzeug: ') . $extraction['runtime']['engine'] : $l->t('Kein lokales PDF-Textwerkzeug verfügbar. Bereits normalisierter Text wird weiterhin ausgewertet.')); ?></p>
         <label for="recr-admin-extraction-method"><?php p($l->t('Verfahren')); ?></label>
@@ -41,7 +42,7 @@ $inbound = $_['inboundMailboxes'] ?? ['revision' => 0, 'kopanoDefaultHost' => ''
         <p id="recr-admin-extraction-status" class="flzrecruitment-admin-status" role="status" aria-live="polite"></p>
     </form>
 
-    <div class="flzrecruitment-admin-card" id="recr-admin-inbound-card">
+    <div class="flzrecruitment-admin-card flz-box" id="recr-admin-inbound-card">
         <h3><?php p($l->t('Bewerbungspostfächer (Eingang)')); ?></h3>
         <p><?php p($l->t('Eingehende Bewerbungen werden über konfigurierte Postfächer abgerufen. Kopano und IMAP-Standard nutzen denselben IMAP-Empfangsadapter; für Kopano ist TLS erforderlich. Zugangsdaten werden verschlüsselt und mit sensitivem Flag gespeichert und niemals angezeigt.')); ?></p>
 
@@ -53,7 +54,7 @@ $inbound = $_['inboundMailboxes'] ?? ['revision' => 0, 'kopanoDefaultHost' => ''
             <p id="recr-admin-inbound-defaults-status" class="flzrecruitment-admin-status" role="status" aria-live="polite"></p>
         </form>
 
-        <table id="recr-admin-inbound-table">
+        <table id="recr-admin-inbound-table" class="flz-table">
             <thead>
                 <tr>
                     <th scope="col"><?php p($l->t('Postfach')); ?></th>
@@ -116,4 +117,19 @@ $inbound = $_['inboundMailboxes'] ?? ['revision' => 0, 'kopanoDefaultHost' => ''
             <p id="recr-admin-inbound-status" class="flzrecruitment-admin-status" role="status" aria-live="polite"></p>
         </form>
     </div>
+
+    <section class="flzrecruitment-admin-card flz-box" id="recr-admin-demo-card" aria-labelledby="recr-admin-demo-heading">
+        <h3 id="recr-admin-demo-heading"><?php p($l->t('Demo-Pack')); ?></h3>
+        <p><?php p($l->t('Der Demo-Pack legt ausschließlich synthetische Demodaten (Stellen, Bewerber*innen, Bewerbungen, BQ- und Interviewdaten) sowie das Demokonto flz-demo-recruiting-hr an und kann vollständig wieder aufgeräumt werden. Fremddaten werden dabei nicht verändert.')); ?></p>
+        <p id="recr-admin-demo-status" class="flzrecruitment-admin-status" role="status" aria-live="polite"><?php p($demoActive ? $l->t('Demo-Pack ist aktiv.') : $l->t('Demo-Pack ist nicht aktiv.')); ?></p>
+        <p id="recr-admin-demo-notice" class="flzrecruitment-admin-status" role="status" aria-live="polite" hidden></p>
+        <p>
+            <label for="recr-admin-demo-confirm"><input id="recr-admin-demo-confirm" type="checkbox"> <?php p($l->t('Ich bestätige die Installation synthetischer Demodaten.')); ?></label>
+            <button id="recr-admin-demo-install" type="button" class="primary" disabled><?php p($l->t('Demo-Pack installieren')); ?></button>
+        </p>
+        <p>
+            <label for="recr-admin-demo-cleanup-confirm"><input id="recr-admin-demo-cleanup-confirm" type="checkbox"> <?php p($l->t('Ich bestätige die Entfernung der synthetischen Demodaten.')); ?></label>
+            <button id="recr-admin-demo-cleanup" type="button" disabled><?php p($l->t('Demo-Pack entfernen')); ?></button>
+        </p>
+    </section>
 </section>

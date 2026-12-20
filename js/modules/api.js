@@ -88,6 +88,8 @@
         fetchInboundMailbox: (technicalKey) => request(`/api/admin/inbound-mailboxes/${encodeURIComponent(technicalKey)}/fetch`, 'POST', {}),
         inboundMailboxDefaults: () => request('/api/admin/inbound-mailbox-defaults'),
         saveInboundMailboxDefaults: (data) => request('/api/admin/inbound-mailbox-defaults', 'PUT', data),
+        demoPackInstall: () => request('/api/admin/demo-pack/install', 'POST', { confirmed: true }),
+        demoPackCleanup: () => request('/api/admin/demo-pack/cleanup', 'POST', { confirmed: true }),
         inbox: () => request('/api/inbox'),
         inboxMessage: (id) => request(`/api/inbox/${id}`),
         applicationMessages: (applicationId) => request(`/api/applications/${applicationId}/messages`),

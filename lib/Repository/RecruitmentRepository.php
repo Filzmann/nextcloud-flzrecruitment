@@ -1684,6 +1684,81 @@ final class RecruitmentRepository implements RecruitmentStore, ApplicationStatus
         ], false);
     }
 
+    /**
+     * Demo-Cleanup (DC-01): löscht eine Bewerbung samt abhängiger Datensätze
+     * (Statusverlauf, BQ-Zuordnungen, Einstellungsdaten, Interviews) in einer
+     * Transaktion. Ausschließlich für app-eigene synthetische Demo-Datensätze.
+     */
+    public function deleteApplication(int $id): void {
+        $this->db->beginTransaction();
+        try {
+            foreach (['flz_recruitment_interviews', 'flz_recruitment_status_log', 'flz_recruitment_bq_assignments', 'flz_recruitment_hiring_data'] as $table) {
+                $qb = $this->db->getQueryBuilder();
+                $qb->delete($table)->where($qb->expr()->eq('application_id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+            }
+            $qb = $this->db->getQueryBuilder();
+            $qb->delete('flz_recruitment_applications')->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    /** Demo-Cleanup (DC-01): löscht eine Person. */
+    public function deletePerson(int $id): void {
+        $qb = $this->db->getQueryBuilder();
+        $qb->delete('flz_recruitment_people')->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+    }
+
+    /** Demo-Cleanup (DC-01): löscht eine Stelle. */
+    public function deleteJob(int $id): void {
+        $qb = $this->db->getQueryBuilder();
+        $qb->delete('flz_recruitment_jobs')->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+    }
+
+    /** Demo-Cleanup (DC-01): löscht ein Interview. */
+    public function deleteInterview(int $id): void {
+        $qb = $this->db->getQueryBuilder();
+        $qb->delete('flz_recruitment_interviews')->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+    }
+
+    /** Demo-Cleanup (DC-01): löscht eine Interviewvorlage samt Fragen und Antwort-Bubbles. */
+    public function deleteTemplate(int $id): void {
+        $this->db->beginTransaction();
+        try {
+            $qb = $this->db->getQueryBuilder();
+            $questionIds = $qb->select('id')->from('flz_recruitment_questions')->where($qb->expr()->eq('template_id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeQuery()->fetchAllAssociative();
+            foreach ($questionIds as $row) {
+                $qb = $this->db->getQueryBuilder();
+                $qb->delete('flz_recruitment_bubbles')->where($qb->expr()->eq('question_id', $qb->createNamedParameter((int)$row['id'], IQueryBuilder::PARAM_INT)))->executeStatement();
+            }
+            $qb = $this->db->getQueryBuilder();
+            $qb->delete('flz_recruitment_questions')->where($qb->expr()->eq('template_id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+            $qb = $this->db->getQueryBuilder();
+            $qb->delete('flz_recruitment_templates')->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    /** Demo-Cleanup (DC-01): löscht einen BQ-Durchlauf samt Zuordnungen. */
+    public function deleteBasisQualificationRun(int $id): void {
+        $this->db->beginTransaction();
+        try {
+            $qb = $this->db->getQueryBuilder();
+            $qb->delete('flz_recruitment_bq_assignments')->where($qb->expr()->eq('run_id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+            $qb = $this->db->getQueryBuilder();
+            $qb->delete('flz_recruitment_bq_runs')->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
     public function deleteCandidatePoolEntry(int $id): void {
         $this->db->beginTransaction();
         try {
