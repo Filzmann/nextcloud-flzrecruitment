@@ -88,9 +88,25 @@ final class RecruitmentAccessService {
     }
 
     /** @return array<string, bool> */
-    public function capabilities(): array {
-        $actor = $this->actor();
+    public function capabilities(): array
+    {
+        return $this->capabilitiesForActor($this->actor(), $this->policy());
+    }
+
+    /** @return array<string, bool>|null Fehlender Einstieg und fehlende Einzelrechte sind getrennt. */
+    public function availableCapabilitiesFor(IUser $user, bool $includeControls): ?array
+    {
+        $actor = $this->actorFor($user);
         $policy = $this->policy();
+        if (!$policy->hasAnyAccess($actor))
+        {
+            return null;
+        }
+        return $includeControls ? $this->capabilitiesForActor($actor, $policy) : [];
+    }
+
+    private function capabilitiesForActor(array $actor, RecruitmentPermissionPolicy $policy): array
+    {
         $result = [];
         foreach ([
             ...RecruitmentPermissionPolicy::ACTION_CAPABILITIES,
@@ -146,8 +162,13 @@ final class RecruitmentAccessService {
     public function permissionSettings(): array { return $this->settings->settings(); }
 
     /** @return array{uid: string, isAdmin: bool, isPrivacyOfficer: bool, groupIds: list<string>} */
-    private function actor(): array {
-        $user = $this->currentUser();
+    private function actor(): array
+    {
+        return $this->actorFor($this->currentUser());
+    }
+
+    private function actorFor(?IUser $user): array
+    {
         if ($user === null) return ['uid' => '', 'isAdmin' => false, 'isPrivacyOfficer' => false, 'groupIds' => []];
         $snapshot = $this->organization->snapshot();
         $candidateGroups = [];

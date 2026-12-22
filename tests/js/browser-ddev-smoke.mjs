@@ -10,7 +10,7 @@ const CONFIG = {
     rootSelector: '#flzrecruitment-app',
     headingParts: ['Filzmann Recruitment', 'Recruitment'],
     navigateTo: null,
-    expectStatus: 403,
+    expectStatus: 200,
 };
 
 export async function run(api) {

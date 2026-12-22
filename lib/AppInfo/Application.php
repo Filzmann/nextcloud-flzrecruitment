@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\FlzRecruitment\AppInfo;
 
+use OCA\FlzRecruitment\Listener\SuiteViewProviderListener;
+use OCA\OrgSuite\PublicApi\V1\RegisterSuiteViewProvidersEvent;
+
 use OCA\FlzRecruitment\Contract\InboundMailboxAdapter;
 use OCA\FlzRecruitment\Contract\MailAttachmentStorage;
 use OCA\FlzRecruitment\Contract\PdfTextExtractor;
@@ -60,7 +63,9 @@ final class Application extends App implements IBootstrap {
         parent::__construct(self::APP_ID, $urlParams);
     }
 
-    public function register(IRegistrationContext $context): void {
+    public function register(IRegistrationContext $context): void
+    {
+        $context->registerEventListener(RegisterSuiteViewProvidersEvent::class, SuiteViewProviderListener::class);
         $context->registerCapability(\OCA\FlzRecruitment\Capability\ProductFamilyCapability::class);
         // Standalone-Navigation konsumiert das zentrale SuiteNavigation-Modul aus
         // flz_shared 0.5.0 (Vendor-Bundle); der orgsuite-SuiteMenuCapability-Vertrag
