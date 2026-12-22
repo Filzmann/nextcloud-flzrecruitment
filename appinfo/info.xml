@@ -12,7 +12,7 @@
     <description>Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.
 
 Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.</description>
-    <version>0.11.0-rc.20</version>
+    <version>0.11.0-rc.22</version>
     <licence>agpl</licence>
     <author>Filzmann Software</author>
     <namespace>FlzRecruitment</namespace>
@@ -20,6 +20,7 @@ Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Dat
     <website>https://github.com/Filzmann/flz-full-suite</website>
     <bugs>https://github.com/Filzmann/nextcloud-flzrecruitment/issues</bugs>
     <repository type="git">https://github.com/Filzmann/nextcloud-flzrecruitment</repository>
+    <screenshot>https://raw.githubusercontent.com/Filzmann/nextcloud-flzrecruitment/main/img/screenshots/flzrecruitment-titelbild.png</screenshot>
     <dependencies>
         <php min-version="8.3"/>
         <nextcloud min-version="33" max-version="35"/>
