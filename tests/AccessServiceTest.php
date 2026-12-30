@@ -2,6 +2,14 @@
 
 declare(strict_types=1);
 
+namespace OCP
+{
+    interface IL10N
+    {
+        public function t(string $text, array $parameters = []): string;
+    }
+}
+
 namespace OCA\FlzRecruitment\AppInfo { final class Application { public const APP_ID = 'flzrecruitment'; } }
 namespace OCA\FlzRecruitment\Service { final class TemporaryAdminAccessChecker implements \OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker { public function __construct(private bool $active = false) {} public function hasActiveGrant(string $uid): bool { return $this->active; } } }
 
@@ -74,6 +82,24 @@ namespace {
             new TemporaryAdminAccessChecker($activeGrant),
         );
     };
+
+    $previewL10n = new class implements \OCP\IL10N
+    {
+        public function t(string $text, array $parameters = []): string
+        {
+            return $text;
+        }
+    };
+    $access = $dependencies('hr-user', ['flz-Stab-HR' => ['hr-user']]);
+    $preview = new \OCA\FlzRecruitment\Service\SuiteViewProvider($access, $previewL10n);
+    $hr = new TestUser('hr-user');
+    $denied = $preview(new TestUser('outside'), true);
+    assertSame(false, $denied['visible']);
+    assertSame([], $denied['sections']);
+    assertSame([], $preview($hr, false)['sections']);
+    $tabs = array_column($preview($hr, true)['sections'], 'label');
+    assertTrue(in_array('Bewerbungen', $tabs, true) && in_array('Stellen', $tabs, true));
+    assertSame('hr-user', $access->currentUid());
 
     TestRunner::test('anonymous and finance users are denied server-side', static function () use ($dependencies, $organization): void {
         $config = new TestConfig();

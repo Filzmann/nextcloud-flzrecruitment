@@ -23,7 +23,8 @@ use OCP\IAppConfig;
 final class RecruitmentDemoPackService implements DemoContentPackInterface {
     public const PACK_ID = 'flzrecruitment-demo';
     public const DEMO_UID = 'flz-demo-recruiting-hr';
-    public const DEMO_GROUP = 'flz-demo-recruiting';
+    // Reale Rollengruppe statt Demo-Gruppe, damit sie produktiv weiterverwendet wird.
+    public const DEMO_GROUP = 'Stab-HR';
     private const ACTIVE_KEY = 'demo_content_active';
 
     public function __construct(

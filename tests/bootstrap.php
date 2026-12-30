@@ -14,6 +14,8 @@ namespace {
     spl_autoload_register(static function (string $class) use ($workspaceRoot, $appRoot): void {
         foreach ([
             'OCA\\FlzRecruitment\\' => $appRoot . '/lib/',
+            // Optionaler Provider flz_organization: nur Stub-Vertrag (siehe ProviderMissingGuardsTest).
+            'OCA\\FlzOrganization\\' => $appRoot . '/tests/stubs/FlzOrganization/',
             'OCA\\FlzDataProtection\\' => $appRoot . '/tests/stubs/FlzDataProtection/',
             'OCA\\LocalBase\\Tests\\Support\\' => $workspaceRoot . '/test-harness/Support/',
         ] as $prefix => $directory) {

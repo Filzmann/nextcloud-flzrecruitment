@@ -56,7 +56,13 @@ final class RecruitmentPermissionProvider implements PermissionProvider {
             RecruitmentPermissionPolicy::MANAGE_TEMPORARY_ADMIN_ACCESS,
             'all',
             PermissionCondition::group('Datenschutzbeauftragte'),
-            $this->t('Historie lesen sowie Freigaben ausschließlich für aktuelle native Administrationskonten erteilen oder widerrufen'),
+            $this->t('Freigaben ausschließlich für aktuelle native Administrationskonten erteilen oder widerrufen'),
+        );
+        $rules[] = $this->rule(
+            RecruitmentPermissionPolicy::MANAGE_TEMPORARY_ADMIN_ACCESS . '.read',
+            'all',
+            PermissionCondition::group('Datenschutzbeauftragte'),
+            $this->t('Historie der Admin-Vollzugriffe lesen'),
         );
         $rules[] = $this->rule(
             RecruitmentPermissionPolicy::MANAGE_DELEGATIONS,
@@ -117,12 +123,15 @@ final class RecruitmentPermissionProvider implements PermissionProvider {
         if ($capability === RecruitmentPermissionPolicy::MANAGE_DOCUMENTS) {
             $detail .= $this->t('; Dateiinhalte werden nicht untersucht');
         }
+        // Abgeleitete Operations-Schlüssel (z. B. .read) erben das Label der Basis-Capability.
+        $baseCapability = preg_replace('/\.[a-z]+$/', '', $capability);
+        $label = $this->labels()[$capability] ?? $this->labels()[$baseCapability] ?? $capability;
         return new PermissionRule(
             'Recruitment-Funktion',
-            $this->labels()[$capability],
+            $label,
             $detail,
             'recruitment.' . $capability,
-            $this->labels()[$capability],
+            $label,
             'allow',
             $scope,
             $condition,

@@ -21,6 +21,19 @@ final class RecruitmentPermissionSettingsService {
         private OrganizationSnapshotService $organization,
     ) {}
 
+    /** @return list<string> Alle in der Berechtigungsmatrix persistiert verwendeten Rollenschlüssel, sortiert. */
+    public function allUsedRoleKeys(): array {
+        $keys = [];
+        foreach ($this->settings()['roleCapabilities'] as $roleKeys) {
+            foreach ($roleKeys as $roleKey) {
+                $keys[$roleKey] = true;
+            }
+        }
+        $list = array_keys($keys);
+        sort($list, SORT_STRING);
+        return $list;
+    }
+
     /** @return array{version: int, revision: int, valid: bool, roleCapabilities: array<string,list<string>>, representatives: list<array<string, mixed>>} */
     public function settings(): array {
         $raw = $this->config->getValueString(Application::APP_ID, self::KEY, '');

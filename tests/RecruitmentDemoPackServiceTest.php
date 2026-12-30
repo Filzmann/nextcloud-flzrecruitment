@@ -129,13 +129,13 @@ namespace {
 
         $result = $pack->install();
         assertSame(1, $result['accounts']['createdUsers']);
-        assertSame(1, $result['accounts']['createdGroups']);
+        assertSame(0, $result['accounts']['createdGroups'], 'Gruppen werden nicht mehr automatisch angelegt.');
+        assertSame(['Stab-HR'], $result['accounts']['proposedGroups'] ?? [], 'Die reale Rollengruppe muss als Neuanlage-Vorschlag gemeldet werden.');
         assertSame(1, $demoData->installCalls);
         assertSame(2, $result['jobs']);
         assertTrue($pack->isActive(), 'install() muss den app-eigenen Status aktiv setzen.');
         assertTrue($users->userExists('flz-demo-recruiting-hr'), 'Das Demo-Recruiting-Konto fehlt.');
-        assertTrue(isset($groups->groups['flz-demo-recruiting']), 'Die Demo-Gruppe fehlt.');
-        assertTrue($groups->groups['flz-demo-recruiting']->inGroup($users->get('flz-demo-recruiting-hr')));
+        assertTrue(!isset($groups->groups['Stab-HR']), 'Die Gruppe darf nicht automatisch angelegt werden.');
     });
 
     TestRunner::test('install is idempotent and reuses the registered demo account', static function (): void {
@@ -146,7 +146,7 @@ namespace {
         assertSame(1, $second['accounts']['reusedUsers']);
         assertSame(0, $second['accounts']['createdGroups']);
         assertSame(2, $demoData->installCalls, 'Auch die Datenebene muss wiederholbar bleiben.');
-        assertSame(1, count($groups->groups));
+        assertSame(0, count($groups->groups), 'Es darf keine Gruppe automatisch angelegt werden.');
     });
 
     TestRunner::test('cleanup removes app demo data, demo account and demo group and is idempotent', static function (): void {
@@ -155,12 +155,12 @@ namespace {
         $result = $pack->cleanup();
         assertSame(1, $demoData->cleanupCalls);
         assertSame(1, $result['deletedUsers']);
-        assertSame(1, $result['deletedGroups']);
+        assertSame(0, $result['deletedGroups'], 'Nie angelegte Gruppen werden nicht gelöscht.');
         assertSame([], $result['keptGroups']);
         assertSame(2, $result['jobs']);
         assertTrue(!$pack->isActive(), 'cleanup() muss den app-eigenen Status deaktivieren.');
         assertTrue(!$users->userExists('flz-demo-recruiting-hr'));
-        assertTrue($groups->get('flz-demo-recruiting') === null);
+        assertTrue($groups->get('Stab-HR') === null);
 
         $again = $pack->cleanup();
         assertSame(0, $again['deletedUsers']);
@@ -192,13 +192,13 @@ namespace {
         $thrown = null;
         try {
             $accounts->provision('flzrecruitment-demo', [
-                ['uid' => 'someone-else', 'displayName' => 'Fremdkonto', 'groups' => ['flz-demo-recruiting']],
+                ['uid' => 'someone-else', 'displayName' => 'Fremdkonto', 'groups' => ['Stab-HR']],
             ]);
         } catch (\RuntimeException $error) {
             $thrown = $error;
         }
         assertTrue($thrown !== null, 'Ein nicht registriertes Fremdkonto muss abgewiesen werden.');
-        assertTrue(!isset($groups->groups['flz-demo-recruiting']), 'Das Preflight muss vor jeder Mutation abbrechen.');
+        assertTrue(!isset($groups->groups['Stab-HR']), 'Das Preflight muss vor jeder Mutation abbrechen.');
         assertTrue(!$users->users['someone-else']->deleted);
     });
 }

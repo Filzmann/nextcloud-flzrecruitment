@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\FlzRecruitment\AppInfo;
 
+use OCA\FlzRecruitment\Listener\SuiteViewProviderListener;
+use OCA\OrgSuite\PublicApi\V1\RegisterSuiteViewProvidersEvent;
+
 use OCA\FlzRecruitment\Contract\InboundMailboxAdapter;
 use OCA\FlzRecruitment\Contract\MailAttachmentStorage;
 use OCA\FlzRecruitment\Contract\PdfTextExtractor;
@@ -14,7 +17,9 @@ use OCA\FlzRecruitment\Contract\OutboundMailTransport;
 use OCA\FlzRecruitment\Contract\StatusMailOutboxStore;
 use OCA\FlzRecruitment\Contract\DocumentReviewStore;
 use OCA\FlzRecruitment\Listener\DemoContentStateChangedListener;
+use OCA\FlzRecruitment\Listener\OrganizationRoleUsageQueryListener;
 use OCA\FlzRecruitment\Listener\StandaloneNavigationListener;
+use OCA\FlzOrganization\PublicApi\V1\OrganizationRoleUsageQueryEvent;
 use OCA\FlzRecruitment\Permission\NextcloudRecruitmentPermissionSource;
 use OCA\FlzRecruitment\Permission\RecruitmentPermissionProviderListener;
 use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\DbTemporaryAdminAccessRepository;
@@ -60,7 +65,9 @@ final class Application extends App implements IBootstrap {
         parent::__construct(self::APP_ID, $urlParams);
     }
 
-    public function register(IRegistrationContext $context): void {
+    public function register(IRegistrationContext $context): void
+    {
+        $context->registerEventListener(RegisterSuiteViewProvidersEvent::class, SuiteViewProviderListener::class);
         $context->registerCapability(\OCA\FlzRecruitment\Capability\ProductFamilyCapability::class);
         // Standalone-Navigation konsumiert das zentrale SuiteNavigation-Modul aus
         // flz_shared 0.5.0 (Vendor-Bundle); der orgsuite-SuiteMenuCapability-Vertrag
@@ -96,6 +103,11 @@ final class Application extends App implements IBootstrap {
         if (class_exists(RegisterPermissionProvidersEvent::class)) {
             $context->registerEventListener(RegisterPermissionProvidersEvent::class, RecruitmentPermissionProviderListener::class);
         }
+        // Unbedingt registrieren (kein class_exists-Guard): Beim App-Boot ist der flz_organization-
+        // Autoloader je nach Ladereihenfolge noch nicht aktiv, ein Guard würde den Listener
+        // dauerhaft verlieren. Standalone (flz_organization fehlt) schadet die Registrierung
+        // nicht — das Event wird dann nie dispatcht, der Listener prüft per instanceof.
+        $context->registerEventListener(OrganizationRoleUsageQueryEvent::class, OrganizationRoleUsageQueryListener::class);
 
         // App-lokaler Admin-Vollzugriff (ADR 0004) kommt aus dem Kategorie-A-Bundle;
         // Tabelle und Manager-Gruppe bleiben app-lokal konfiguriert.

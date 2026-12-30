@@ -25,6 +25,19 @@ final class JobResponsibilityService {
         private IGroupManager $groups,
     ) {}
 
+    /** @return list<string> Alle Rollenschlüssel aller Berufsgruppen, sortiert. */
+    public static function allProfessionRoleKeys(): array {
+        $keys = [];
+        foreach (self::ROLE_KEYS_BY_PROFESSION as $roleKeys) {
+            foreach ($roleKeys as $roleKey) {
+                $keys[$roleKey] = true;
+            }
+        }
+        $list = array_keys($keys);
+        sort($list, SORT_STRING);
+        return $list;
+    }
+
     /** @return list<array{id:string,label:string}> */
     public function groups(string $professionCategory): array {
         $roleKeys = self::ROLE_KEYS_BY_PROFESSION[$professionCategory] ?? null;

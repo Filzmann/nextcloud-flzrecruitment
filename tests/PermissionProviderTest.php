@@ -95,6 +95,7 @@ namespace RecruitmentTests {
     assertSame('all', $adminRule?->condition->operator);
     assertSame(['nextcloud-admin', 'app-admin-grant'], array_map(static fn($condition): string => $condition->operator, $adminRule?->condition->children ?? []));
     $grantManagementRule = $rules('recruitment.manage_temporary_admin_access')[0] ?? null;
+    if (($rules('recruitment.manage_temporary_admin_access.read')[0] ?? null) === null) throw new RuntimeException('Admin-Vollzugriff-Historie lesen fehlt als eigene Regel.');
     assertSame('group', $grantManagementRule?->condition->operator);
     assertSame('Datenschutzbeauftragte', $grantManagementRule?->condition->groupId);
     assertSame('all', $grantManagementRule?->scope);

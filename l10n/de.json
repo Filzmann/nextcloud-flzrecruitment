@@ -1,7 +1,7 @@
 {
   "translations": {
-  "Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.\n\nBestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.": "Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.\n\nBestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.",
-  "Bewerbungsmanagement – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.": "Bewerbungsmanagement – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.",
+    "Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.\n\nBestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.": "Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.\n\nBestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.",
+    "Bewerbungsmanagement – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.": "Bewerbungsmanagement – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.",
     " Uhr": " Uhr",
     "; Dateiinhalte werden nicht untersucht": "; Dateiinhalte werden nicht untersucht",
     "ASN entscheidet selbst": "ASN entscheidet selbst",
@@ -812,7 +812,9 @@
     "Übergangsweise": "Übergangsweise",
     "Übertragbare Erfahrung": "Übertragbare Erfahrung",
     "übernehmen": "übernehmen",
-    "übernommen.": "übernommen."
+    "übernommen.": "übernommen.",
+    "Freigaben ausschließlich für aktuelle native Administrationskonten erteilen oder widerrufen": "Freigaben ausschließlich für aktuelle native Administrationskonten erteilen oder widerrufen",
+    "Historie der Admin-Vollzugriffe lesen": "Historie der Admin-Vollzugriffe lesen"
   },
   "pluralForms": "nplurals=2; plural=(n != 1);"
 }
