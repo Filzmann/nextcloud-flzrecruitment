@@ -1,6 +1,8 @@
 OC.L10N.register(
     "flzrecruitment",
     {
+    "Freigaben ausschließlich für aktuelle native Administrationskonten erteilen oder widerrufen": "Freigaben ausschließlich für aktuelle native Administrationskonten erteilen oder widerrufen",
+    "Historie der Admin-Vollzugriffe lesen": "Historie der Admin-Vollzugriffe lesen",
     "Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.\n\nBestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.": "Verwaltet Stellen, Bewerbungen, Interviews und die berechtigte Vertragsvorbereitung in Nextcloud.\n\nBestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL). Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.",
     "Bewerbungsmanagement – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.": "Bewerbungsmanagement – DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server.",
     " Uhr": " Uhr",
