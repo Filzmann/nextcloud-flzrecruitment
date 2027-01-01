@@ -97,7 +97,7 @@ final class Application extends App implements IBootstrap {
                 // App-Praesenz statt class_exists auf die Fremdklasse: ein frueher class_exists-
         // Aufruf (App-Boot-Reihenfolge) wuerde den Autoload-Fehlschlag im Composer-Loader
         // cachen und die Event-Klasse des Providers fuer den ganzen Prozess unladbar machen.
-        $appManager = \OC::$server->getAppManager();
+        $appManager = \OC::$server->get(\OCP\App\IAppManager::class);
 if ($appManager->isEnabledForUser('flz_data_protection')) {
             $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, RecruitmentPrivacyProviderListener::class);
         }
