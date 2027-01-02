@@ -68,6 +68,45 @@ final class RecruitmentPermissionSettingsService {
         return $this->persist($current, $actorUid);
     }
 
+    /**
+     * Schreibzugriff der Berechtigungsmatrix (right-change): bildet die Gruppe auf ihre
+     * Organigrammrolle ab und schreibt ausschließlich die native roleCapabilities-Liste.
+     * Die DPO-Prüfung liegt serverseitig in der Matrix.
+     *
+     * @return array{before:list<string>,after:list<string>} Rollen-Schlüssel vorher/nachher
+     */
+    public function setGroupAssigned(string $capability, string $groupId, bool $grant): array {
+        if (!in_array($capability, RecruitmentPermissionPolicy::ACTION_CAPABILITIES, true)) {
+            throw new ValidationException('Unbekanntes Recruiting-Recht.');
+        }
+        $snapshot = $this->organization->snapshot();
+        if (!$snapshot->isValid()) {
+            throw new ValidationException('Das Organigramm ist nicht verfügbar. Die Berechtigungsmatrix wurde nicht geändert.');
+        }
+        $roleKey = null;
+        foreach ($snapshot->roleKeys() as $key) {
+            if ($snapshot->roleGroupId($key) === $groupId) {
+                $roleKey = $key;
+                break;
+            }
+        }
+        if ($roleKey === null) {
+            throw new ValidationException('Die Gruppe ist keiner zuweisbaren Organigrammrolle zugeordnet.');
+        }
+        $current = $this->settings();
+        $before = array_values($current['roleCapabilities'][$capability] ?? []);
+        $set = array_fill_keys($before, true);
+        if ($grant) {
+            $set[$roleKey] = true;
+        } else {
+            unset($set[$roleKey]);
+        }
+        $current['roleCapabilities'][$capability] = array_keys($set);
+        $current['roleCapabilities'] = $this->roleCapabilities($current['roleCapabilities'], $snapshot->roleKeys());
+        $after = $this->persist($current, 'permission-matrix')['roleCapabilities'][$capability];
+        return ['before' => $before, 'after' => array_values($after)];
+    }
+
     /** @param array<string,mixed> $roleCapabilities
      *  @return array<string,mixed>
      */

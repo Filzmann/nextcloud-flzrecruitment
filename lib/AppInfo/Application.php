@@ -21,6 +21,7 @@ use OCA\FlzRecruitment\Listener\OrganizationRoleUsageQueryListener;
 use OCA\FlzRecruitment\Listener\StandaloneNavigationListener;
 use OCA\FlzOrganization\PublicApi\V1\OrganizationRoleUsageQueryEvent;
 use OCA\FlzRecruitment\Permission\NextcloudRecruitmentPermissionSource;
+use OCA\FlzRecruitment\Permission\RecruitmentPermissionChangeHandlerListener;
 use OCA\FlzRecruitment\Permission\RecruitmentPermissionProviderListener;
 use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\DbTemporaryAdminAccessRepository;
 use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\GroupTemporaryAdminAccessManagerPolicy;
@@ -35,6 +36,7 @@ use OCA\FlzRecruitment\Privacy\RecruitmentPrivacyProviderListener;
 use OCA\FlzRecruitment\Privacy\RecruitmentProcessingMetadataProviderListener;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
+use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionChangeHandlersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
 use OCA\FlzRecruitment\Repository\RecruitmentRepository;
 use OCA\FlzRecruitment\Service\AppDataMailAttachmentStorage;
@@ -94,14 +96,19 @@ final class Application extends App implements IBootstrap {
         $context->registerEventListener(DemoContentStateChangedEvent::class, DemoContentStateChangedListener::class);
 
         // Event-Listener nur registrieren, wenn die Event-Klassen existieren (Provider-Apps kontrolliert fehlen koennen)
-        if (class_exists(RegisterPersonalDataProvidersEvent::class)) {
+                // App-Praesenz statt class_exists auf die Fremdklasse: ein frueher class_exists-
+        // Aufruf (App-Boot-Reihenfolge) wuerde den Autoload-Fehlschlag im Composer-Loader
+        // cachen und die Event-Klasse des Providers fuer den ganzen Prozess unladbar machen.
+        $appManager = \OC::$server->get(\OCP\App\IAppManager::class);
+if ($appManager->isEnabledForUser('flz_data_protection')) {
             $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, RecruitmentPrivacyProviderListener::class);
         }
-        if (class_exists(RegisterProcessingMetadataProvidersEvent::class)) {
+        if ($appManager->isEnabledForUser('flz_data_protection')) {
             $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, RecruitmentProcessingMetadataProviderListener::class);
         }
-        if (class_exists(RegisterPermissionProvidersEvent::class)) {
+        if ($appManager->isEnabledForUser('flz_permission_matrix')) {
             $context->registerEventListener(RegisterPermissionProvidersEvent::class, RecruitmentPermissionProviderListener::class);
+            $context->registerEventListener(RegisterPermissionChangeHandlersEvent::class, RecruitmentPermissionChangeHandlerListener::class);
         }
         // Unbedingt registrieren (kein class_exists-Guard): Beim App-Boot ist der flz_organization-
         // Autoloader je nach Ladereihenfolge noch nicht aktiv, ein Guard würde den Listener

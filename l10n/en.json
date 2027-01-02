@@ -874,6 +874,10 @@
     "Bewerbungen wurden entfernt.": "applications were removed.",
     "Das Demo-Pack konnte nicht entfernt werden.": "The demo pack could not be removed.",
     "Freigaben ausschließlich für aktuelle native Administrationskonten erteilen oder widerrufen": "Grant or revoke access exclusively for current native admin accounts",
-    "Historie der Admin-Vollzugriffe lesen": "Read admin access history"
+    "Historie der Admin-Vollzugriffe lesen": "Read admin access history",
+    "Unbekanntes Recruiting-Recht.": "Unknown recruiting permission.",
+    "Die Gruppe ist keiner zuweisbaren Organigrammrolle zugeordnet.": "The group is not mapped to any assignable organization role.",
+    "Das Organigramm ist nicht verfügbar. Die Berechtigungsmatrix wurde nicht geändert.": "The organization chart is unavailable. The permission matrix was not changed.",
+    "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden.": "Without a permission key the row is ambiguous; use the detailed method."
   }
 }

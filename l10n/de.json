@@ -814,7 +814,11 @@
     "übernehmen": "übernehmen",
     "übernommen.": "übernommen.",
     "Freigaben ausschließlich für aktuelle native Administrationskonten erteilen oder widerrufen": "Freigaben ausschließlich für aktuelle native Administrationskonten erteilen oder widerrufen",
-    "Historie der Admin-Vollzugriffe lesen": "Historie der Admin-Vollzugriffe lesen"
+    "Historie der Admin-Vollzugriffe lesen": "Historie der Admin-Vollzugriffe lesen",
+    "Unbekanntes Recruiting-Recht.": "Unbekanntes Recruiting-Recht.",
+    "Die Gruppe ist keiner zuweisbaren Organigrammrolle zugeordnet.": "Die Gruppe ist keiner zuweisbaren Organigrammrolle zugeordnet.",
+    "Das Organigramm ist nicht verfügbar. Die Berechtigungsmatrix wurde nicht geändert.": "Das Organigramm ist nicht verfügbar. Die Berechtigungsmatrix wurde nicht geändert.",
+    "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden.": "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden."
   },
   "pluralForms": "nplurals=2; plural=(n != 1);"
 }
