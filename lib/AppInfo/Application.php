@@ -21,6 +21,7 @@ use OCA\FlzRecruitment\Listener\OrganizationRoleUsageQueryListener;
 use OCA\FlzRecruitment\Listener\StandaloneNavigationListener;
 use OCA\FlzOrganization\PublicApi\V1\OrganizationRoleUsageQueryEvent;
 use OCA\FlzRecruitment\Permission\NextcloudRecruitmentPermissionSource;
+use OCA\FlzRecruitment\Permission\RecruitmentPermissionChangeHandlerListener;
 use OCA\FlzRecruitment\Permission\RecruitmentPermissionProviderListener;
 use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\DbTemporaryAdminAccessRepository;
 use OCA\FlzRecruitment\Vendor\Filzmann\Shared\AdminAccess\GroupTemporaryAdminAccessManagerPolicy;
@@ -35,6 +36,7 @@ use OCA\FlzRecruitment\Privacy\RecruitmentPrivacyProviderListener;
 use OCA\FlzRecruitment\Privacy\RecruitmentProcessingMetadataProviderListener;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
+use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionChangeHandlersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
 use OCA\FlzRecruitment\Repository\RecruitmentRepository;
 use OCA\FlzRecruitment\Service\AppDataMailAttachmentStorage;
@@ -106,6 +108,7 @@ if ($appManager->isEnabledForUser('flz_data_protection')) {
         }
         if ($appManager->isEnabledForUser('flz_permission_matrix')) {
             $context->registerEventListener(RegisterPermissionProvidersEvent::class, RecruitmentPermissionProviderListener::class);
+            $context->registerEventListener(RegisterPermissionChangeHandlersEvent::class, RecruitmentPermissionChangeHandlerListener::class);
         }
         // Unbedingt registrieren (kein class_exists-Guard): Beim App-Boot ist der flz_organization-
         // Autoloader je nach Ladereihenfolge noch nicht aktiv, ein Guard würde den Listener
